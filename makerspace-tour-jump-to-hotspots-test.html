@@ -278,6 +278,28 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 .pnlm-hotspot.hotspot-calibration-preview::before{width:18px;height:2px;top:9px;left:1px}
 .pnlm-hotspot.hotspot-calibration-preview::after{height:18px;width:2px;top:1px;left:9px}
 @media(max-width:600px){#hotspotCalibrator{top:60px;left:50%;max-height:55dvh;overflow:auto}}
+
+/* ===== CSS · Smaller Jump Arrows on Phones ===== */
+/* Keep a comfortable 44px tap area while drawing a smaller 24px gold marker. */
+@media (pointer:coarse) and (max-width:950px){
+  .pnlm-hotspot.equipment-jump-hotspot{
+    width:44px;height:44px;border:0;background:transparent;box-shadow:none;
+    position:absolute;display:grid;place-items:center;
+  }
+  .pnlm-hotspot.equipment-jump-hotspot::after{
+    content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:24px;height:24px;border-radius:50%;background:#e99c37;
+    border:1.5px solid white;box-shadow:0 2px 6px #0008;pointer-events:none;
+  }
+  .pnlm-hotspot.equipment-jump-hotspot .jump-arrow-icon{
+    position:relative;z-index:1;width:13px;height:13px;stroke-width:2.3;
+  }
+  .pnlm-hotspot.equipment-jump-hotspot:hover,
+  .pnlm-hotspot.equipment-jump-hotspot:focus-visible{background:transparent}
+  .pnlm-hotspot.equipment-jump-hotspot:hover::after,
+  .pnlm-hotspot.equipment-jump-hotspot:focus-visible::after{background:#ffbd5b}
+  .pnlm-hotspot.equipment-jump-hotspot .equipment-jump-tooltip{z-index:2}
+}
 </style>
 </head><body>
 <!-- ===== HTML · Main tour container ===== -->
