@@ -247,11 +247,60 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
     left:auto;
   }
 }
+
+/* ===== TEST TOOL · Click-To-Place Hotspot Calibration ===== */
+#hotspotCalibrator{position:absolute;z-index:60;top:68px;left:50%;transform:translateX(-50%);
+  width:min(350px,calc(100vw - 24px));padding:10px 12px;border:1px solid #e99c37;
+  border-radius:10px;background:rgba(30,43,75,.96);color:#fff;box-shadow:0 5px 20px #0008;
+  font:13px/1.4 Arial,sans-serif}
+#hotspotCalibrator button,#hotspotCalibrator select{font:inherit;border-radius:5px;padding:7px;
+  border:1px solid #b8c0cc}
+#hotspotCalibrator button{cursor:pointer;background:#fff;color:#1e2b4b;font-weight:600}
+#hotspotCalibrator button:disabled{opacity:.5;cursor:default}
+#hotspotCalibrator .calibrate-top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#hotspotCalibrator .calibrate-top strong{font-size:14px}
+#hotspotCalibrator .calibrate-content{margin-top:9px}
+#hotspotCalibrator .calibrate-content[hidden]{display:none}
+#hotspotCalibrator label{display:block;margin:6px 0 4px}
+#hotspotCalibrator select{width:100%;color:#132239;background:white}
+#hotspotCalibrator .calibrate-values{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;
+  padding:9px;background:#14213a;border-radius:6px;color:#fff;font-size:12px}
+#hotspotCalibrator .calibrate-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#hotspotCalibrator .calibrate-hint{margin:6px 0;color:#d9e3f0;font-size:12px}
+#hotspotCalibrator .calibrate-status{min-height:15px;margin:6px 0 0;color:#ffcf80}
+#hotspotCalibrator button:focus-visible,#hotspotCalibrator select:focus-visible{outline:3px solid #ffcf80;outline-offset:2px}
+/* Bright preview marker follows the exact clicked pitch/yaw in Pannellum. */
+.pnlm-hotspot.hotspot-calibration-preview{width:26px;height:26px;background:rgba(233,156,55,.2);
+  border:3px solid #ffdb68;border-radius:50%;box-shadow:0 0 0 2px #1e2b4b,0 0 11px #000b;
+  pointer-events:none!important;cursor:default}
+.pnlm-hotspot.hotspot-calibration-preview::before,
+.pnlm-hotspot.hotspot-calibration-preview::after{content:'';position:absolute;background:#fff;pointer-events:none}
+.pnlm-hotspot.hotspot-calibration-preview::before{width:18px;height:2px;top:9px;left:1px}
+.pnlm-hotspot.hotspot-calibration-preview::after{height:18px;width:2px;top:1px;left:9px}
+@media(max-width:600px){#hotspotCalibrator{top:60px;left:50%;max-height:55dvh;overflow:auto}}
 </style>
 </head><body>
 <!-- ===== HTML · Main tour container ===== -->
 <div id="tourShell">
 <div id="panorama" aria-label="360-degree makerspace panorama"></div>
+<!-- ===== TEST TOOL · Hotspot Coordinate Calibrator ===== -->
+<section id="hotspotCalibrator" aria-label="Hotspot calibration tool">
+  <div class="calibrate-top">
+    <strong>Hotspot Calibration</strong>
+    <button id="calibrateToggle" type="button" aria-expanded="false" aria-controls="calibrateContents">Start</button>
+  </div>
+  <div id="calibrateContents" class="calibrate-content" hidden>
+    <label for="calibrateEquipment">Equipment to position</label>
+    <select id="calibrateEquipment"></select>
+    <p class="calibrate-hint">Move to the source scene, then tap or click the exact spot for the gold arrow. Drag to look around normally. Don't tap existing markers.</p>
+    <div id="calibrateValues" class="calibrate-values" aria-live="polite">No position selected yet.</div>
+    <div class="calibrate-actions">
+      <button id="calibrateClear" type="button">Clear Marker</button>
+      <button id="calibrateCopy" type="button" disabled>Copy Coordinates</button>
+    </div>
+    <p id="calibrateStatus" class="calibrate-status" role="status"></p>
+  </div>
+</section>
 <!-- ===== HTML · Panorama load error notice ===== -->
 <div id="tourLoadError" role="alert" aria-live="assertive" hidden>
   <h2>Panorama Couldn't Load</h2>
@@ -1478,6 +1527,108 @@ tourFullscreen.addEventListener('click',async()=>{
   }
 });
 document.addEventListener('fullscreenchange',updateFullscreenUI);
+
+
+// ===== TEST TOOL · Exact-Click Hotspot Calibration =====
+// Uses Pannellum's supported mouseEventToCoords() and addHotSpot() APIs.
+// Clicks or taps select a precise point; drags remain normal panorama controls.
+const calibratePanel=document.getElementById('hotspotCalibrator');
+const calibrateToggle=document.getElementById('calibrateToggle');
+const calibrateContents=document.getElementById('calibrateContents');
+const calibrateEquipment=document.getElementById('calibrateEquipment');
+const calibrateValues=document.getElementById('calibrateValues');
+const calibrateCopy=document.getElementById('calibrateCopy');
+const calibrateClear=document.getElementById('calibrateClear');
+const calibrateStatus=document.getElementById('calibrateStatus');
+let calibrationActive=false;
+let calibrationPress=null;
+let calibrationPreviewScene=null;
+let calibrationRecord=null;
+const calibrationPreviewId='temporary-calibration-crosshair';
+equipment.forEach((item,index)=>{
+  const option=document.createElement('option');
+  option.value=String(index);
+  option.textContent=item.name;
+  calibrateEquipment.appendChild(option);
+});
+calibrateEquipment.value='2'; // Start with Anycubic; change the selection at any time.
+function removeCalibrationPreview(){
+  if(calibrationPreviewScene){
+    viewer.removeHotSpot(calibrationPreviewId,calibrationPreviewScene);
+    calibrationPreviewScene=null;
+  }
+}
+function clearCalibration(){
+  removeCalibrationPreview();
+  calibrationRecord=null;
+  calibrateValues.textContent='No position selected yet.';
+  calibrateCopy.disabled=true;
+  calibrateStatus.textContent='';
+}
+function setCalibrationActive(enabled){
+  calibrationActive=enabled;
+  calibrateContents.hidden=!enabled;
+  calibrateToggle.textContent=enabled?'Stop':'Start';
+  calibrateToggle.setAttribute('aria-expanded',String(enabled));
+  calibrationPress=null;
+  if(!enabled)clearCalibration();
+  else calibrateStatus.textContent='Calibration enabled. Select equipment, then click the panorama.';
+}
+calibrateToggle.addEventListener('click',()=>setCalibrationActive(!calibrationActive));
+calibrateClear.addEventListener('click',clearCalibration);
+calibrateEquipment.addEventListener('change',clearCalibration);
+function ignoreCalibrationTarget(event){
+  return !!(event.target.closest && event.target.closest(
+    '.pnlm-hotspot, .pnlm-controls-container, .pnlm-load-box, .pnlm-info-box, button, a, select, input'));
+}
+// Capture pointer events on Pannellum's container. Pointerup retains the
+// actual clicked screen location even when the panorama isn't centered there.
+panoramaElement.addEventListener('pointerdown',event=>{
+  calibrationPress=null;
+  if(!calibrationActive || !event.isPrimary || ignoreCalibrationTarget(event))return;
+  calibrationPress={id:event.pointerId,x:event.clientX,y:event.clientY,scene:currentScene()};
+},true);
+panoramaElement.addEventListener('pointercancel',()=>{calibrationPress=null;},true);
+panoramaElement.addEventListener('pointerup',event=>{
+  const press=calibrationPress;
+  calibrationPress=null;
+  if(!calibrationActive || !press || event.pointerId!==press.id ||
+     currentScene()!==press.scene || ignoreCalibrationTarget(event))return;
+  if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>9)return;
+  const coords=viewer.mouseEventToCoords(event);
+  if(!Array.isArray(coords)||!coords.every(Number.isFinite)){
+    calibrateStatus.textContent='Could not capture that point; please try again.';
+    return;
+  }
+  const [pitch,yaw]=coords;
+  const sourceScene=currentScene();
+  const equipmentIndex=Number(calibrateEquipment.value);
+  removeCalibrationPreview();
+  calibrationRecord={sourceScene,equipmentIndex,pitch:Number(pitch.toFixed(4)),yaw:Number(yaw.toFixed(4))};
+  viewer.addHotSpot({id:calibrationPreviewId,pitch,yaw,type:'info',
+    cssClass:'pnlm-hotspot hotspot-calibration-preview'},sourceScene);
+  calibrationPreviewScene=sourceScene;
+  const item=equipment[equipmentIndex];
+  calibrateValues.textContent=`Equipment: ${item.name}\nScene: ${sourceScene}\nPitch: ${calibrationRecord.pitch.toFixed(4)}\nYaw: ${calibrationRecord.yaw.toFixed(4)}`;
+  calibrateCopy.disabled=false;
+  calibrateStatus.textContent='Preview crosshair placed. Tap another point to adjust, or copy.';
+},true);
+calibrateCopy.addEventListener('click',async()=>{
+  if(!calibrationRecord)return;
+  const r=calibrationRecord;
+  const result=`${equipment[r.equipmentIndex].name} = {scene: '${r.sourceScene}', pitch: '${r.pitch.toFixed(4)}', yaw: '${r.yaw.toFixed(4)}'}`;
+  try{
+    await navigator.clipboard.writeText(result);
+    calibrateStatus.textContent='Coordinates copied! Paste them into our chat.';
+  }catch(error){
+    calibrateValues.textContent=result;
+    calibrateStatus.textContent='Clipboard unavailable. Select and copy the text above.';
+  }
+});
+viewer.on('scenechange',()=>{
+  // Do not leave a preview crosshair behind when moving to another scene.
+  clearCalibration();
+});
 
 // ===== Scene-change cleanup and initial render =====
 viewer.on('scenechange',function(){closeEquipmentInfo();refreshNav();requestCompassUpdate();});
