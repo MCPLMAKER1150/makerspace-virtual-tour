@@ -142,6 +142,25 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   border-radius:4px;font:700 19px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0004}
 #tourFullscreen:hover{background:#eee}
 #tourFullscreen:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
+
+/* Dock our fullscreen control in Pannellum's own control column. It therefore
+   follows the zoom / orientation controls instead of overlapping them. */
+#tourFullscreen.pnlm-docked{position:relative;top:auto;left:auto;right:auto;
+  display:grid;margin-top:4px;z-index:3}
+/* The collapsed equipment Show control is docked immediately beneath
+   Pannellum's zoom and our fullscreen controls, rather than floating over the
+   lower-left panorama. The open selector stays separate from the compass. */
+#controls.collapsed.pnlm-docked{position:relative;top:auto;bottom:auto;left:auto;right:auto;
+  width:auto;max-width:none;max-height:none;overflow:visible;margin-top:6px;z-index:3}
+#controls.collapsed.pnlm-docked #toggleControls{display:block;float:none;min-height:36px;
+  padding:7px 12px;font-size:13px;white-space:nowrap}
+/* On narrow screens put the opened equipment menu away from the bottom-center
+   compass. */
+@media(max-width:600px){
+  #controls:not(.collapsed){top:12px;bottom:auto;left:auto;right:10px;
+    width:min(300px,calc(100vw - 90px));max-height:min(50dvh,380px);overflow:auto}
+}
+
 </style>
 </head><body>
 <div id="tourShell">
@@ -975,7 +994,12 @@ viewer.on('load',()=>{
 document.getElementById('start').addEventListener('click',()=>goToView('s1start'));
 equipmentSelect.addEventListener('change',()=>{if(equipmentSelect.value!=='')jumpToEquipment(Number(equipmentSelect.value))});
 const toggle=document.getElementById('toggleControls');
-toggle.addEventListener('click',()=>{const hidden=document.getElementById('controls').classList.toggle('collapsed');toggle.textContent=hidden?'Show':'Hide';toggle.setAttribute('aria-expanded',String(!hidden))});
+toggle.addEventListener('click',()=>{
+  const hidden=document.getElementById('controls').classList.toggle('collapsed');
+  toggle.textContent=hidden?'Show':'Hide';
+  toggle.setAttribute('aria-expanded',String(!hidden));
+  placeTourControls();
+});
 
 // Compact the compass automatically on a short touch-screen landscape view.
 // Patrons can expand it when they need navigation; portrait and desktop unaffected.
@@ -1189,6 +1213,7 @@ viewer.on('errorcleared',function(){
   if(hadTourError){tourLoadError.hidden=true;hadTourError=false;}
 });
 viewer.on('load',function(){
+  dockTourFullscreen();
   tourLoadError.hidden=true;
   hadTourError=false;
   requestCompassUpdate();
@@ -1198,6 +1223,32 @@ retryTour.addEventListener('click',()=>window.location.reload());
 // instead so the compass, selectors, dialogs and panorama remain together.
 const tourShell=document.getElementById('tourShell');
 const tourFullscreen=document.getElementById('tourFullscreen');
+// Put the custom fullscreen button inside Pannellum's real control column,
+// after the zoom and optional orientation controls. No hardcoded Y offset.
+function dockTourFullscreen(){
+  const column=document.querySelector('#panorama .pnlm-controls-container');
+  if(!column)return;
+  if(tourFullscreen.parentElement!==column)column.appendChild(tourFullscreen);
+  tourFullscreen.classList.add('pnlm-docked');
+}
+dockTourFullscreen();
+
+// Move the whole collapsed selector into the same upper-left control stack.
+// When expanded, restore it to the tour shell so its desktop / mobile menu
+// positioning remains unchanged. This avoids hard-coded vertical offsets.
+const tourControls=document.getElementById('controls');
+function placeTourControls(){
+  const column=document.querySelector('#panorama .pnlm-controls-container');
+  if(tourControls.classList.contains('collapsed') && column){
+    if(tourControls.parentElement!==column)column.appendChild(tourControls);
+    tourControls.classList.add('pnlm-docked');
+  }else{
+    tourControls.classList.remove('pnlm-docked');
+    if(tourControls.parentElement!==tourShell)tourShell.appendChild(tourControls);
+  }
+}
+placeTourControls();
+
 function updateFullscreenUI(){
   const active=document.fullscreenElement===tourShell;
   tourFullscreen.textContent=active?'⤢':'⛶';
