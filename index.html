@@ -63,6 +63,36 @@ button:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
 .pnlm-hotspot.equipment-info-hotspot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#2e3a58;box-shadow:0 3px 10px #0009;cursor:pointer;box-sizing:border-box;display:grid;place-items:center}
 .pnlm-hotspot.equipment-info-hotspot::before{content:'i';font:700 24px/1 Georgia,serif;color:white}
 .pnlm-hotspot.equipment-info-hotspot:hover,.pnlm-hotspot.equipment-info-hotspot:focus-visible{background:#1e2b4b;outline:2px solid #e99c37;outline-offset:2px}
+
+/* ===== CSS · Distant Equipment Jump Hotspots ===== */
+.pnlm-hotspot.equipment-jump-hotspot{
+  width:30px;height:30px;border-radius:50%;border:2px solid #fff;
+  background:#e99c37;color:#1e2b4b;box-shadow:0 3px 10px #0009;
+  display:grid;place-items:center;cursor:pointer;box-sizing:border-box;
+}
+/* Draw the jump arrow as SVG so it looks identical in Safari and Chrome. */
+.pnlm-hotspot.equipment-jump-hotspot::before{content:none}
+.pnlm-hotspot.equipment-jump-hotspot .jump-arrow-icon{
+  display:block;width:19px;height:19px;fill:none;stroke:currentColor;
+  stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;
+}
+.pnlm-hotspot.equipment-jump-hotspot:hover,
+.pnlm-hotspot.equipment-jump-hotspot:focus-visible{
+  background:#ffbd5b;outline:2px solid #fff;outline-offset:2px;
+}
+.equipment-jump-tooltip{
+  display:none;position:absolute;bottom:calc(100% + 9px);left:50%;
+  transform:translateX(-50%);width:max-content;max-width:min(240px,70vw);
+  padding:7px 10px;border-radius:7px;background:rgba(30,43,75,.97);
+  border:1px solid #e99c37;color:#fff;font:12px/1.4 Arial,sans-serif;
+  text-align:center;white-space:normal;pointer-events:none;box-shadow:0 2px 9px #0007;
+}
+.equipment-jump-tooltip strong{display:block;font-size:12px}
+.equipment-jump-tooltip span{display:block;color:#ffca78}
+.equipment-jump-hotspot:hover .equipment-jump-tooltip,
+.equipment-jump-hotspot:focus-visible .equipment-jump-tooltip{display:block}
+
 /* Keep the popup separate from the compass and the equipment selector. */
 /* ===== CSS · Equipment information panel ===== */
 #equipmentPanel{position:absolute;z-index:40;top:16px;right:16px;width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border-radius:14px;padding:20px;color:#fff;background:rgba(30,43,75,.97);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 25px #0008}
@@ -216,6 +246,28 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
     bottom:auto;
     left:auto;
   }
+}
+
+/* ===== CSS · Smaller Jump Arrows on Phones ===== */
+/* Keep a comfortable 44px tap area while drawing a smaller 20px gold marker. */
+@media (pointer:coarse) and (max-width:950px){
+  .pnlm-hotspot.equipment-jump-hotspot{
+    width:44px;height:44px;border:0;background:transparent;box-shadow:none;
+    position:absolute;display:grid;place-items:center;
+  }
+  .pnlm-hotspot.equipment-jump-hotspot::after{
+    content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:20px;height:20px;border-radius:50%;background:#e99c37;
+    border:1.5px solid white;box-shadow:0 2px 6px #0008;pointer-events:none;
+  }
+  .pnlm-hotspot.equipment-jump-hotspot .jump-arrow-icon{
+    position:relative;z-index:1;width:11px;height:11px;stroke-width:2.2;
+  }
+  .pnlm-hotspot.equipment-jump-hotspot:hover,
+  .pnlm-hotspot.equipment-jump-hotspot:focus-visible{background:transparent}
+  .pnlm-hotspot.equipment-jump-hotspot:hover::after,
+  .pnlm-hotspot.equipment-jump-hotspot:focus-visible::after{background:#ffbd5b}
+  .pnlm-hotspot.equipment-jump-hotspot .equipment-jump-tooltip{z-index:2}
 }
 </style>
 </head><body>
@@ -924,6 +976,108 @@ equipment.forEach((item,index)=>{
     clickHandlerFunc:function(){openEquipmentInfo(index,document.activeElement);}
   });
 });
+// ===== Distant Equipment Jump Hotspots · Scenes 1–9 =====
+// Scene, pitch and yaw are measured from the source panorama. The equipment index
+// links to the existing primary scene and calibrated camera view.
+const distantEquipmentHotspots = [
+  {sourceScene:'scene1',equipmentIndex:3,pitch:-9.6957,yaw:-21.8480}, // Confirmed Boss CO₂
+  {sourceScene:'scene1',equipmentIndex:2,pitch:-9.7533,yaw:22.2374}, // Confirmed Anycubic
+  {sourceScene:'scene1',equipmentIndex:4,pitch:-3.2588,yaw:-1.7750}, // Confirmed Peopoly
+  {sourceScene:'scene1',equipmentIndex:6,pitch:-6.5144,yaw:-58.8137}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene2',equipmentIndex:3,pitch:-19.1438,yaw:-40.9853}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene2',equipmentIndex:4,pitch:-8.2098,yaw:-4.7011}, // Peopoly Phenom — MSLA 3D Printer
+  {sourceScene:'scene2',equipmentIndex:0,pitch:-9.2221,yaw:165.5865}, // Bambu Lab H2D — FDM 3D Printers
+  {sourceScene:'scene2',equipmentIndex:1,pitch:-14.3975,yaw:-167.9306}, // MOPA Fiber Laser
+  {sourceScene:'scene2',equipmentIndex:5,pitch:-9.4475,yaw:-107.9519}, // Budget RL2700 — Laminator
+  {sourceScene:'scene2',equipmentIndex:6,pitch:-8.0375,yaw:-83.6677}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene3',equipmentIndex:5,pitch:-7.7331,yaw:-145.8109}, // Budget RL2700 — Laminator
+  {sourceScene:'scene3',equipmentIndex:0,pitch:-6.2559,yaw:158.6098}, // Bambu Lab H2D — FDM 3D Printers
+  {sourceScene:'scene3',equipmentIndex:1,pitch:-7.5611,yaw:174.6203}, // MOPA Fiber Laser
+  {sourceScene:'scene4',equipmentIndex:1,pitch:-9.9930,yaw:150.6253}, // MOPA Fiber Laser
+  {sourceScene:'scene4',equipmentIndex:2,pitch:-11.1082,yaw:88.1599}, // Anycubic Photon Mono X — MSLA 3D Printer
+  {sourceScene:'scene4',equipmentIndex:3,pitch:-27.3303,yaw:13.8971}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene4',equipmentIndex:4,pitch:-6.3967,yaw:20.5871}, // Peopoly Phenom — MSLA 3D Printer
+  {sourceScene:'scene4',equipmentIndex:5,pitch:-14.9429,yaw:-121.3500}, // Budget RL2700 — Laminator
+  {sourceScene:'scene4',equipmentIndex:6,pitch:-12.0747,yaw:-81.5630}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene4',equipmentIndex:8,pitch:-9.0471,yaw:-108.6599}, // Graphtec CE6000-60 — Vinyl Cutter
+  {sourceScene:'scene4',equipmentIndex:9,pitch:-7.4937,yaw:-135.8376}, // Epson SureColor T5770D — Large Format Printer
+  {sourceScene:'scene4',equipmentIndex:10,pitch:-9.3838,yaw:-155.9362}, // US Cutter FLHP — Heat Press
+  {sourceScene:'scene4',equipmentIndex:11,pitch:-13.5532,yaw:-179.1552}, // Electronics Cart
+  {sourceScene:'scene5',equipmentIndex:11,pitch:-11.3345,yaw:118.8463}, // Electronics Cart
+  {sourceScene:'scene5',equipmentIndex:10,pitch:-9.7250,yaw:160.8950}, // US Cutter FLHP — Heat Press
+  {sourceScene:'scene5',equipmentIndex:9,pitch:-10.8498,yaw:-170.5856}, // Epson SureColor T5770D — Large Format Printer
+  {sourceScene:'scene5',equipmentIndex:8,pitch:-14.2705,yaw:-136.6861}, // Graphtec CE6000-60 — Vinyl Cutter
+  {sourceScene:'scene5',equipmentIndex:7,pitch:-12.4321,yaw:-74.3456}, // Revopoint MetroY — 3D Scanner
+  {sourceScene:'scene5',equipmentIndex:3,pitch:-15.2127,yaw:36.4496}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene5',equipmentIndex:2,pitch:-6.6770,yaw:67.9499}, // Anycubic Photon Mono X — MSLA 3D Printer
+  {sourceScene:'scene6',equipmentIndex:2,pitch:-4.8194,yaw:81.4428}, // Anycubic Photon Mono X — MSLA 3D Printer
+  {sourceScene:'scene6',equipmentIndex:5,pitch:-22.8249,yaw:113.4305}, // Budget RL2700 — Laminator
+  {sourceScene:'scene6',equipmentIndex:6,pitch:-19.8296,yaw:38.6148}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene6',equipmentIndex:9,pitch:-12.3779,yaw:179.7103}, // Epson SureColor T5770D — Large Format Printer
+  {sourceScene:'scene6',equipmentIndex:10,pitch:-8.6869,yaw:149.6127}, // US Cutter FLHP — Heat Press
+  {sourceScene:'scene6',equipmentIndex:11,pitch:-8.0561,yaw:113.0959}, // Electronics Cart
+  {sourceScene:'scene7',equipmentIndex:11,pitch:-8.6561,yaw:78.0479}, // Electronics Cart
+  {sourceScene:'scene7',equipmentIndex:8,pitch:-12.5273,yaw:-23.4607}, // Graphtec CE6000-60 — Vinyl Cutter
+  {sourceScene:'scene7',equipmentIndex:7,pitch:-7.1531,yaw:-2.9799}, // Revopoint MetroY — 3D Scanner
+  {sourceScene:'scene7',equipmentIndex:6,pitch:-7.9463,yaw:14.5708}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene7',equipmentIndex:5,pitch:-12.6637,yaw:24.8542}, // Budget RL2700 — Laminator
+  {sourceScene:'scene7',equipmentIndex:3,pitch:-6.8006,yaw:45.0152}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene8',equipmentIndex:3,pitch:-6.4571,yaw:160.8124}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene8',equipmentIndex:5,pitch:-11.9081,yaw:104.6660}, // Budget RL2700 — Laminator
+  {sourceScene:'scene8',equipmentIndex:6,pitch:-8.0439,yaw:120.7598}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene8',equipmentIndex:7,pitch:-6.0096,yaw:109.1976}, // Revopoint MetroY — 3D Scanner
+  {sourceScene:'scene8',equipmentIndex:8,pitch:-8.4996,yaw:80.8544}, // Graphtec CE6000-60 — Vinyl Cutter
+  {sourceScene:'scene8',equipmentIndex:9,pitch:-10.3086,yaw:42.6557}, // Epson SureColor T5770D — Large Format Printer
+  {sourceScene:'scene8',equipmentIndex:10,pitch:-22.5572,yaw:9.7260}, // US Cutter FLHP — Heat Press
+  {sourceScene:'scene9',equipmentIndex:11,pitch:-15.6320,yaw:-30.5496}, // Electronics Cart
+  {sourceScene:'scene9',equipmentIndex:10,pitch:-8.9033,yaw:19.8646}, // US Cutter FLHP — Heat Press
+  {sourceScene:'scene9',equipmentIndex:9,pitch:-7.4301,yaw:49.3481}, // Epson SureColor T5770D — Large Format Printer
+  {sourceScene:'scene9',equipmentIndex:8,pitch:-10.2582,yaw:85.0492}, // Graphtec CE6000-60 — Vinyl Cutter
+  {sourceScene:'scene9',equipmentIndex:7,pitch:-8.8888,yaw:130.7128}, // Revopoint MetroY — 3D Scanner
+  {sourceScene:'scene9',equipmentIndex:6,pitch:-16.0214,yaw:136.8048}, // Brother SE1900 — Embroidery Machine
+  {sourceScene:'scene9',equipmentIndex:5,pitch:-26.7180,yaw:73.5646}, // Budget RL2700 — Laminator
+  {sourceScene:'scene9',equipmentIndex:3,pitch:-15.4532,yaw:-138.3424}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene9',equipmentIndex:2,pitch:-8.6987,yaw:-94.9553} // Anycubic Photon Mono X — MSLA 3D Printer
+];
+distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
+  const item=equipment[equipmentIndex];
+  sceneDefinitions[sourceScene].hotSpots.push({
+    id:`equipment-jump-${sourceScene}-${equipmentIndex}`,
+    pitch,yaw,
+    type:'info',
+    cssClass:'pnlm-hotspot equipment-jump-hotspot',
+    createTooltipFunc:function(div){
+      div.setAttribute('role','button');
+      div.setAttribute('tabindex','0');
+      div.setAttribute('aria-label',`Jump To Equipment: ${item.name}`);
+      div.title=`Jump To Equipment: ${item.name}`;
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('class','jump-arrow-icon');
+      svg.setAttribute('aria-hidden','true');
+      const arrowPath=document.createElementNS('http://www.w3.org/2000/svg','path');
+      arrowPath.setAttribute('d','M5 19 19 5 M9 5h10v10');
+      svg.appendChild(arrowPath);
+      div.appendChild(svg);
+      const tooltip=document.createElement('div');
+      tooltip.className='equipment-jump-tooltip';
+      const name=document.createElement('strong');
+      name.textContent=item.name;
+      const action=document.createElement('span');
+      action.textContent='Jump To Equipment';
+      tooltip.append(name,action);
+      div.appendChild(tooltip);
+      div.addEventListener('keydown',function(event){
+        if(event.key==='Enter'||event.key===' '){
+          event.preventDefault();
+          jumpToEquipmentViewOnly(equipmentIndex);
+        }
+      });
+    },
+    clickHandlerFunc:function(){jumpToEquipmentViewOnly(equipmentIndex);}
+  });
+});
+
 // ===== Equipment information panel: open and close =====
 let equipmentPanelOpener=null;
 function openEquipmentInfo(index, opener=null){
@@ -1073,6 +1227,20 @@ function collapseFindEquipment(){
   button.textContent='Find Equipment';
   button.setAttribute('aria-expanded','false');
   placeTourControls();
+}
+// ===== Distant hotspot navigation: move to saved view without opening details =====
+function jumpToEquipmentViewOnly(index){
+  const e=equipment[index];if(!e)return;
+  cancelPendingEquipmentPanel();
+  collapseFindEquipment();
+  equipmentSelect.value='';
+  if(currentScene()===e.scene){
+    viewer.lookAt(e.viewPitch,e.viewYaw,displayHfov(e.hfov),1000);
+  }else{
+    activePreset=sceneDefaults[e.scene];
+    viewer.loadScene(e.scene,e.viewPitch,e.viewYaw,displayHfov(e.hfov));
+  }
+  refreshNav();
 }
 function jumpToEquipment(index){
   const e=equipment[index];if(!e)return;
@@ -1387,6 +1555,7 @@ tourFullscreen.addEventListener('click',async()=>{
   }
 });
 document.addEventListener('fullscreenchange',updateFullscreenUI);
+
 
 // ===== Scene-change cleanup and initial render =====
 viewer.on('scenechange',function(){closeEquipmentInfo();refreshNav();requestCompassUpdate();});
