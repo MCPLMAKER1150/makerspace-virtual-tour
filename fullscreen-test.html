@@ -158,7 +158,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
    follows the zoom / orientation controls instead of overlapping them. */
 #tourFullscreen.pnlm-docked{position:relative;top:auto;left:auto;right:auto;
   display:grid;margin-top:4px;z-index:3}
-/* The collapsed equipment Show control is docked immediately beneath
+/* The collapsed Find Equipment control is docked immediately beneath
    Pannellum's zoom and our fullscreen controls, rather than floating over the
    lower-left panorama. The open selector stays separate from the compass. */
 #controls.collapsed.pnlm-docked{position:relative;top:auto;bottom:auto;left:auto;right:auto;
@@ -172,6 +172,22 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
     width:min(300px,calc(100vw - 90px));max-height:min(50dvh,380px);overflow:auto}
 }
 
+
+/* Equipment panel: close and swipe controls share the heading area, not a separate bar. */
+#equipmentPanelHeader{
+  position:sticky;top:-20px;z-index:5;height:44px;min-height:44px;
+  margin:-12px -12px -44px;padding:4px 4px 0 0;
+  background:transparent;border:0;border-radius:0;
+}
+#equipmentPanel .equipmentInfoContent>h2:first-child{
+  margin:0 48px 6px 0;min-height:40px;padding-top:6px;
+}
+@media(max-width:600px){
+  #equipmentPanelHeader{top:-16px;height:48px;min-height:48px;
+    margin:-12px -12px -48px;padding:10px 4px 0 0;touch-action:pan-y}
+  #equipmentPanelHeader::before{top:1px}
+  #equipmentPanel .equipmentInfoContent>h2:first-child{padding-top:12px;min-height:48px}
+}
 </style>
 </head><body>
 <div id="tourShell">
@@ -856,6 +872,7 @@ equipment.forEach((item,index)=>{
 });
 let equipmentPanelOpener=null;
 function openEquipmentInfo(index, opener=null){
+  collapseFindEquipment();
   const panel=document.getElementById('equipmentPanel');
   panel.querySelectorAll('.equipmentInfoContent').forEach(section=>{
     section.hidden=Number(section.dataset.equipment)!==index;
@@ -985,11 +1002,21 @@ function goToView(key, animate=true){
   else viewer.loadScene(v.scene,v.pitch,v.yaw,displayHfov(v.hfov));
   refreshNav();
 }
+function collapseFindEquipment(){
+  const controls=document.getElementById('controls');
+  if(controls.classList.contains('collapsed'))return;
+  controls.classList.add('collapsed');
+  const button=document.getElementById('toggleControls');
+  button.textContent='Find Equipment';
+  button.setAttribute('aria-expanded','false');
+  placeTourControls();
+}
 function jumpToEquipment(index){
   const e=equipment[index];if(!e)return;
   cancelPendingEquipmentPanel();
   const requestToken=panelRequestToken;
   pendingEquipmentOpener=document.activeElement;
+  collapseFindEquipment();
   const sameScene=currentScene()===e.scene;
   if(!sameScene)activePreset=sceneDefaults[e.scene];
     if(sameScene){
@@ -1013,24 +1040,13 @@ viewer.on('load',()=>{
 document.getElementById('start').addEventListener('click',()=>goToView('s1start'));
 equipmentSelect.addEventListener('change',()=>{
   if(equipmentSelect.value==='')return;
-  const chosen=Number(equipmentSelect.value);
-  jumpToEquipment(chosen);
-  // After a selection, return the selector to the small upper-left Show button.
-  // This also makes choosing the same machine again possible later.
+  jumpToEquipment(Number(equipmentSelect.value));
   equipmentSelect.value='';
-  const controls=document.getElementById('controls');
-  if(!controls.classList.contains('collapsed')){
-    controls.classList.add('collapsed');
-    const button=document.getElementById('toggleControls');
-    button.textContent='Show';
-    button.setAttribute('aria-expanded','false');
-    placeTourControls();
-  }
 });
 const toggle=document.getElementById('toggleControls');
 toggle.addEventListener('click',()=>{
   const hidden=document.getElementById('controls').classList.toggle('collapsed');
-  toggle.textContent=hidden?'Show':'Hide';
+  toggle.textContent=hidden?'Find Equipment':'Hide';
   toggle.setAttribute('aria-expanded',String(!hidden));
   placeTourControls();
 });
@@ -1119,7 +1135,7 @@ function refreshNav(){
     button.dataset.bearing=String(equipmentBearing(item));
     button.addEventListener('click',()=>{
       jumpToEquipment(index);
-      equipmentSelect.value=String(index);
+      equipmentSelect.value='';
     });
     equipmentMarkersEl.appendChild(button);
   });
