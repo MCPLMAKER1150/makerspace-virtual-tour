@@ -507,6 +507,13 @@ const views = {
     "yaw": -196.5171633,
     "hfov": 120
   },
+  "s4start": {
+    "label": "Scene 4 — Tour Start",
+    "scene": "scene4",
+    "pitch": -8.7126,
+    "yaw": -151.8145,
+    "hfov": 120
+  },
   "s4from23": {
     "label": "Scene 4 — From Scene 2 or 3",
     "scene": "scene4",
@@ -533,6 +540,13 @@ const views = {
     "scene": "scene5",
     "pitch": -16.75478198,
     "yaw": 87.65773207,
+    "hfov": 120
+  },
+  "s6start": {
+    "label": "Scene 6 — Tour Start",
+    "scene": "scene6",
+    "pitch": -8.0664,
+    "yaw": 133.1184,
     "hfov": 120
   },
   "s6from5": {
@@ -981,8 +995,8 @@ equipment.forEach((item,index)=>{
 // links to the existing primary scene and calibrated camera view.
 const distantEquipmentHotspots = [
   {sourceScene:'scene1',equipmentIndex:3,pitch:-9.6957,yaw:-21.8480}, // Confirmed Boss CO₂
-  {sourceScene:'scene1',equipmentIndex:2,pitch:-9.7533,yaw:22.2374}, // Confirmed Anycubic
-  {sourceScene:'scene1',equipmentIndex:4,pitch:-3.2588,yaw:-1.7750}, // Confirmed Peopoly
+  {sourceScene:'scene1',equipmentIndex:2,pitch:-13.1217,yaw:18.2177}, // Confirmed Anycubic
+  {sourceScene:'scene1',equipmentIndex:4,pitch:-5.2741,yaw:-4.4217}, // Confirmed Peopoly
   {sourceScene:'scene1',equipmentIndex:6,pitch:-6.5144,yaw:-58.8137}, // Brother SE1900 — Embroidery Machine
   {sourceScene:'scene2',equipmentIndex:3,pitch:-19.1438,yaw:-40.9853}, // Boss LS2440 — CO₂ Laser Cutter
   {sourceScene:'scene2',equipmentIndex:4,pitch:-8.2098,yaw:-4.7011}, // Peopoly Phenom — MSLA 3D Printer
@@ -1137,7 +1151,7 @@ document.addEventListener('keydown',function(ev){if(ev.key==='Escape' && !docume
 // ===== Mobile field-of-view behavior =====
 const phoneViewport = window.matchMedia('(max-width: 600px)');
 const MOBILE_HFOV = 80;
-let preferredHfov=views.s1start.hfov;
+let preferredHfov=views.s6start.hfov;
 let lastWasMobile=phoneViewport.matches;
 function displayHfov(savedHfov) {
   preferredHfov=savedHfov;
@@ -1157,7 +1171,7 @@ function handleViewportChange(){
 phoneViewport.addEventListener('change',handleViewportChange);
 window.addEventListener('resize',handleViewportChange);
 // ===== Initialize Pannellum viewer =====
-const viewer=pannellum.viewer('panorama',{default:{showFullscreenCtrl:false,firstScene:'scene1',autoLoad:true,sceneFadeDuration:800,pitch:views.s1start.pitch,yaw:views.s1start.yaw,hfov:displayHfov(views.s1start.hfov)},scenes:sceneDefinitions});
+const viewer=pannellum.viewer('panorama',{default:{showFullscreenCtrl:false,firstScene:'scene6',autoLoad:true,sceneFadeDuration:800,pitch:views.s6start.pitch,yaw:views.s6start.yaw,hfov:displayHfov(views.s6start.hfov)},scenes:sceneDefinitions});
 // ===== Default views and navigation configuration =====
 const sceneDefaults={scene1:'s1start',scene2:'s2from1',scene3:'s3from2',scene4:'s4from23',scene5:'s5from4',scene6:'s6from5',scene7:'s7from6',scene8:'s8from7',scene9:'s9from8'};
 const turnTargets={s1start:'s1return',s1return:'s1start',s2from1:'s2from3',s2from3:'s2from1',s2to4:'s2from3',s3from2:'s3face2',s3face2:'s3from2',s4from23:'s4from59',s4from59:'s4from23',s5from4:'s5from6',s5from6:'s5from4',s6from5:'s6from7',s6from7:'s6from5',s7from6:'s7from8',s7from8:'s7from6',s8from7:'s8from9',s8from9:'s8from7',s9from8:'s9from45',s9from45:'s9from8'};
@@ -1185,7 +1199,7 @@ const bearingAdjustments = {
   extra7to6: -29,
 };
 // ===== Current scene and route selection =====
-let activePreset='s1start';
+let activePreset='s6start';
 const equipmentSelect=document.getElementById('equipmentSelect');
 equipment.forEach((e,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=e.name;equipmentSelect.append(opt)});
 function currentScene(){return viewer.getScene()||views[activePreset].scene}
@@ -1270,7 +1284,7 @@ viewer.on('load',()=>{
   openEquipmentInfo(request.index);
 });
 // ===== Find Equipment and tour-control actions =====
-document.getElementById('start').addEventListener('click',()=>goToView('s1start'));
+document.getElementById('start').addEventListener('click',()=>goToView('s6start'));
 equipmentSelect.addEventListener('change',()=>{
   if(equipmentSelect.value==='')return;
   jumpToEquipment(Number(equipmentSelect.value));
