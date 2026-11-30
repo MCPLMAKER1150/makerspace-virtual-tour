@@ -97,10 +97,11 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 #tourShell{position:relative;width:100%;height:100dvh;overflow:hidden;background:#000}
 #tourShell #panorama{height:100%}
 #tourShell:fullscreen{width:100%;height:100%;background:#000}
-#tourFullscreen{position:absolute;top:12px;right:12px;z-index:32;min-width:42px;min-height:42px;
-  padding:7px 10px;background:rgba(30,43,75,.94);color:#fff;border:1px solid rgba(233,156,55,.65);
-  border-radius:8px;font:700 22px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0005}
-#tourFullscreen:hover{background:#2e3a58}
+/* Align the tour-wide fullscreen control directly below Pannellum's zoom buttons. */
+#tourFullscreen{position:absolute;top:72px;left:4px;right:auto;z-index:32;width:26px;height:26px;min-width:26px;min-height:26px;
+  padding:0;display:grid;place-items:center;background:#fff;color:#333;border:1px solid #ddd;
+  border-radius:4px;font:700 19px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0004}
+#tourFullscreen:hover{background:#eee}
 #tourFullscreen:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
 </style>
 </head><body>
