@@ -60,10 +60,11 @@ button:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
 /* Keep the popup separate from the compass and the equipment selector. */
 #equipmentPanel{position:absolute;z-index:40;top:16px;right:16px;width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border-radius:14px;padding:20px;color:#fff;background:rgba(30,43,75,.97);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 25px #0008}
 #equipmentPanel[hidden]{display:none}
+#navPanel[hidden]{display:none!important}
 #equipmentPanel h2{font-size:20px;margin:0 38px 4px 0}
-#equipmentPanel p{line-height:1.5;font-size:14px;margin:10px 0}
-#equipmentPanel h3{font-size:14px;margin:14px 0 4px}
-#equipmentPanel .subhead{font-size:12px;color:#e4e6ea;margin:0 0 12px}
+#equipmentPanel p{line-height:1.5;font-size:14px;margin:7px 0}
+#equipmentPanel h3{font-size:14px;margin:10px 0 3px}
+#equipmentPanel .subhead{font-size:12px;color:#e4e6ea;margin:0 0 8px}
 #equipmentPanel .equipmentInfoContent[hidden]{display:none}
 #equipmentPanel .equipmentInfoContent p{white-space:normal}
 #equipmentPanel a{color:#e99c37}
@@ -848,12 +849,13 @@ function openEquipmentInfo(index, opener=null){
   equipmentPanelOpener=opener || pendingEquipmentOpener || document.activeElement;
   // Navigation redraws compass markers. Return focus to the replacement marker
   // when the original element is no longer attached to the page.
-  if(equipmentPanelOpener && !equipmentPanelOpener.isConnected){
+  if(equipmentPanelOpener && (!equipmentPanelOpener.isConnected || !equipmentPanelOpener.getClientRects().length)){
     equipmentPanelOpener=document.querySelector(`.equipmentMarker[data-equipment="${index}"]`) || equipmentSelect;
   }
   pendingEquipmentOpener=null;
   panel.setAttribute('aria-label',`${equipment[index].name} information`);
   panel.hidden=false;
+  document.getElementById('navPanel').hidden=true;
   panel.scrollTop=0;
   document.getElementById('closeEquipmentPanel').focus();
 }
@@ -861,6 +863,9 @@ function closeEquipmentInfo(restoreFocus=false){
   const panel=document.getElementById('equipmentPanel');
   if(panel.hidden)return;
   panel.hidden=true;
+  document.getElementById('navPanel').hidden=false;
+  lastYaw=null;
+  window.requestAnimationFrame(()=>{positionMarkers();requestCompassUpdate();});
   const previous=equipmentPanelOpener;
   equipmentPanelOpener=null;
   if(restoreFocus){
@@ -992,7 +997,22 @@ viewer.on('load',()=>{
   openEquipmentInfo(request.index);
 });
 document.getElementById('start').addEventListener('click',()=>goToView('s1start'));
-equipmentSelect.addEventListener('change',()=>{if(equipmentSelect.value!=='')jumpToEquipment(Number(equipmentSelect.value))});
+equipmentSelect.addEventListener('change',()=>{
+  if(equipmentSelect.value==='')return;
+  const chosen=Number(equipmentSelect.value);
+  jumpToEquipment(chosen);
+  // After a selection, return the selector to the small upper-left Show button.
+  // This also makes choosing the same machine again possible later.
+  equipmentSelect.value='';
+  const controls=document.getElementById('controls');
+  if(!controls.classList.contains('collapsed')){
+    controls.classList.add('collapsed');
+    const button=document.getElementById('toggleControls');
+    button.textContent='Show';
+    button.setAttribute('aria-expanded','false');
+    placeTourControls();
+  }
+});
 const toggle=document.getElementById('toggleControls');
 toggle.addEventListener('click',()=>{
   const hidden=document.getElementById('controls').classList.toggle('collapsed');
