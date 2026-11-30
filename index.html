@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Makerspace Virtual Tour — Compass prototype</title>
+<title>Makerspace Virtual Tour</title>
 <!-- ===== Pannellum dependencies ===== -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css">
 <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
@@ -197,6 +197,26 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   #equipmentPanelHeader::before{top:1px}
   #equipmentPanel .equipmentInfoContent>h2:first-child{padding-top:12px;min-height:48px}
 }
+
+/* ===== CSS · Desktop and Mobile Find Equipment Position ===== */
+/* Keep the collapsed button and expanded panel in the same top-right corner. */
+#tourShell > #controls,
+#tourShell > #controls.collapsed {
+  position:absolute;
+  top:12px;
+  right:12px;
+  bottom:auto;
+  left:auto;
+}
+@media (max-width:600px) {
+  #tourShell > #controls,
+  #tourShell > #controls.collapsed {
+    top:12px;
+    right:10px;
+    bottom:auto;
+    left:auto;
+  }
+}
 </style>
 </head><body>
 <!-- ===== HTML · Main tour container ===== -->
@@ -204,17 +224,17 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <div id="panorama" aria-label="360-degree makerspace panorama"></div>
 <!-- ===== HTML · Panorama load error notice ===== -->
 <div id="tourLoadError" role="alert" aria-live="assertive" hidden>
-  <h2>Panorama couldn't load</h2>
+  <h2>Panorama Couldn't Load</h2>
   <p>The 360° image may have been interrupted by a slow connection. Please try again.</p>
-  <button id="retryTour" type="button">Retry loading tour</button>
+  <button id="retryTour" type="button">Retry Loading Tour</button>
 </div>
 <!-- ===== HTML · Find Equipment dropdown and controls ===== -->
 <section id="controls" aria-label="Tour controls">
 <div id="bodyControls">
-<label for="equipmentSelect">Find equipment</label><select id="equipmentSelect"><option value="">Choose equipment…</option></select>
+<label for="equipmentSelect">Find Equipment</label><select id="equipmentSelect"><option value="">Choose equipment…</option></select>
 </div>
 <div id="controlsActions">
-<button id="start" type="button">Return to tour start</button>
+<button id="start" type="button">Return to Tour Start</button>
 <button id="showHelp" type="button" aria-haspopup="dialog">Help</button>
 <button id="toggleControls" type="button" aria-expanded="true">Hide</button>
 </div>
@@ -224,7 +244,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <section id="welcomeGuide" aria-label="Tour instructions" hidden>
 <h2>Welcome to the Makerspace!</h2>
 <p>Drag or swipe to look around. Use white arrows to move between scenes, or select an equipment icon to see a machine and its information.</p>
-<button type="button" id="welcomeDone">Got it</button>
+<button type="button" id="welcomeDone">Got It</button>
 </section>
 <!-- ===== HTML · Equipment information content ===== -->
 <aside id="equipmentPanel" role="dialog" aria-modal="false" aria-label="Equipment information" tabindex="-1" hidden>
@@ -1108,7 +1128,7 @@ let lastLandscapeMode=null;
 function setLandscapeCompassCollapsed(collapsed){
   navPanel.classList.toggle('landscape-collapsed',collapsed);
   landscapeCompassToggle.setAttribute('aria-expanded',String(!collapsed));
-  landscapeCompassToggle.textContent=collapsed?'Compass':'Hide compass';
+  landscapeCompassToggle.textContent=collapsed?'Compass':'Hide Compass';
   lastYaw=null; // A hidden radar has zero dimensions; recalculate after showing.
   if(!collapsed)window.requestAnimationFrame(()=>positionMarkers());
 }
