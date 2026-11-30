@@ -1287,7 +1287,8 @@ viewer.on('load',()=>{
 document.getElementById('start').addEventListener('click',()=>goToView('s6start'));
 equipmentSelect.addEventListener('change',()=>{
   if(equipmentSelect.value==='')return;
-  jumpToEquipment(Number(equipmentSelect.value));
+  // Match the gold jump arrows: focus on equipment without opening its info panel.
+  jumpToEquipmentViewOnly(Number(equipmentSelect.value));
   equipmentSelect.value='';
 });
 const toggle=document.getElementById('toggleControls');
