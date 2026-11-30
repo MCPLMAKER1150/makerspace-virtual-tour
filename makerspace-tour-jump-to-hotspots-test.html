@@ -70,8 +70,12 @@ button:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
   background:#e99c37;color:#1e2b4b;box-shadow:0 3px 10px #0009;
   display:grid;place-items:center;cursor:pointer;box-sizing:border-box;
 }
-.pnlm-hotspot.equipment-jump-hotspot::before{
-  content:'↗';font:700 22px/1 Arial,sans-serif;
+/* Draw the jump arrow as SVG so it looks identical in Safari and Chrome. */
+.pnlm-hotspot.equipment-jump-hotspot::before{content:none}
+.pnlm-hotspot.equipment-jump-hotspot .jump-arrow-icon{
+  display:block;width:19px;height:19px;fill:none;stroke:currentColor;
+  stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;
 }
 .pnlm-hotspot.equipment-jump-hotspot:hover,
 .pnlm-hotspot.equipment-jump-hotspot:focus-visible{
@@ -970,6 +974,14 @@ distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
       div.setAttribute('tabindex','0');
       div.setAttribute('aria-label',`Jump To Equipment: ${item.name}`);
       div.title=`Jump To Equipment: ${item.name}`;
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('class','jump-arrow-icon');
+      svg.setAttribute('aria-hidden','true');
+      const arrowPath=document.createElementNS('http://www.w3.org/2000/svg','path');
+      arrowPath.setAttribute('d','M5 19 19 5 M9 5h10v10');
+      svg.appendChild(arrowPath);
+      div.appendChild(svg);
       const tooltip=document.createElement('div');
       tooltip.className='equipment-jump-tooltip';
       const name=document.createElement('strong');
@@ -981,11 +993,11 @@ distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
       div.addEventListener('keydown',function(event){
         if(event.key==='Enter'||event.key===' '){
           event.preventDefault();
-          jumpToEquipment(equipmentIndex);
+          jumpToEquipmentViewOnly(equipmentIndex);
         }
       });
     },
-    clickHandlerFunc:function(){jumpToEquipment(equipmentIndex);}
+    clickHandlerFunc:function(){jumpToEquipmentViewOnly(equipmentIndex);}
   });
 });
 
@@ -1138,6 +1150,20 @@ function collapseFindEquipment(){
   button.textContent='Find Equipment';
   button.setAttribute('aria-expanded','false');
   placeTourControls();
+}
+// ===== Distant hotspot navigation: move to saved view without opening details =====
+function jumpToEquipmentViewOnly(index){
+  const e=equipment[index];if(!e)return;
+  cancelPendingEquipmentPanel();
+  collapseFindEquipment();
+  equipmentSelect.value='';
+  if(currentScene()===e.scene){
+    viewer.lookAt(e.viewPitch,e.viewYaw,displayHfov(e.hfov),1000);
+  }else{
+    activePreset=sceneDefaults[e.scene];
+    viewer.loadScene(e.scene,e.viewPitch,e.viewYaw,displayHfov(e.hfov));
+  }
+  refreshNav();
 }
 function jumpToEquipment(index){
   const e=equipment[index];if(!e)return;
