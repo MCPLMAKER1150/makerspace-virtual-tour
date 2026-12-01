@@ -287,6 +287,8 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 #galleryHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #galleryTitle{font-size:18px;line-height:1.25;margin:0}
 #galleryCount{font-size:12px;color:#d8e0ef;margin:5px 0 0}
+#galleryEquipmentName{font-size:13px;color:#ffca78;margin:5px 0 0;font-weight:700}
+#galleryEquipmentName[hidden]{display:none}
 #galleryClose{flex:none;width:40px;height:40px;border:1px solid #9eabc4;
   border-radius:9px;background:#2e3a58;color:#fff;font-size:27px;cursor:pointer}
 #galleryMain{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:0}
@@ -330,7 +332,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <label for="equipmentSelect">Find Equipment</label><select id="equipmentSelect"><option value="">Choose equipment…</option></select>
 </div>
 <div id="controlsActions">
-<button id="start" type="button">Return to Tour Start</button>
+<button id="allGalleries" type="button" aria-haspopup="dialog">View Gallery</button>
 <button id="showHelp" type="button" aria-haspopup="dialog">Help</button>
 <button id="toggleControls" type="button" aria-expanded="true">Hide</button>
 </div>
@@ -528,7 +530,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <div id="galleryOverlay" hidden>
   <section id="galleryDialog" role="dialog" aria-modal="true" aria-labelledby="galleryTitle" tabindex="-1">
     <header id="galleryHeader">
-      <div><h2 id="galleryTitle">Project Gallery</h2><p id="galleryCount" aria-live="polite"></p></div>
+      <div><h2 id="galleryTitle">Project Gallery</h2><p id="galleryCount" aria-live="polite"></p><p id="galleryEquipmentName" hidden></p></div>
       <button type="button" id="galleryClose" aria-label="Close project gallery">×</button>
     </header>
     <div id="galleryMain">
@@ -1214,10 +1216,19 @@ const galleryCredit=document.getElementById('galleryCredit');
 const galleryPrev=document.getElementById('galleryPrev');
 const galleryNext=document.getElementById('galleryNext');
 const galleryClose=document.getElementById('galleryClose');
-let galleryFolder='',galleryFiles=[],galleryIndex=0,galleryOpener=null;
+// Each slide carries its equipment folder, exact filename, and the machine's title.
+// This supports both an individual machine gallery and the combined gallery.
+const galleryEquipmentName=document.getElementById('galleryEquipmentName');
+let galleryFiles=[],galleryIndex=0,galleryOpener=null,galleryCombined=false;
+const validGalleryFilename=name=>/^[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp)$/i.test(name);
+function equipmentGallerySlides(folder,title){
+  if(!/^[a-z0-9-]+$/.test(folder))return [];
+  const entries=window.MAKERSPACE_GALLERY_DATA?.[folder] || {};
+  return Object.keys(entries).filter(validGalleryFilename).map(filename=>({folder,filename,title}));
+}
 function galleryRecord(){
-  const name=galleryFiles[galleryIndex] || '';
-  return window.MAKERSPACE_GALLERY_DATA?.[galleryFolder]?.[name] || {};
+  const slide=galleryFiles[galleryIndex];
+  return slide ? (window.MAKERSPACE_GALLERY_DATA?.[slide.folder]?.[slide.filename] || {}) : {};
 }
 function updateGalleryDetails(){
   const record=galleryRecord();
@@ -1233,48 +1244,62 @@ function displayGalleryImage(){
     galleryImage.hidden=true;
     galleryImage.removeAttribute('src');
     galleryStatus.hidden=false;
-    galleryStatus.textContent='No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.';
+    galleryStatus.textContent=galleryCombined
+      ? 'No project images have been added yet. Add photographs and their details to galleries/gallery-data.js.'
+      : 'No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.';
     galleryDetails.hidden=true;
+    galleryEquipmentName.hidden=true;
     galleryCount.textContent='';
   }else{
-    const filename=galleryFiles[galleryIndex];
+    const slide=galleryFiles[galleryIndex];
     galleryStatus.hidden=true;
     galleryImage.hidden=false;
-    galleryImage.src=`galleries/${galleryFolder}/${encodeURIComponent(filename)}`;
-    galleryImage.alt=`${document.getElementById('galleryTitle').textContent} — image ${galleryIndex+1}`;
+    galleryImage.src=`galleries/${slide.folder}/${encodeURIComponent(slide.filename)}`;
+    galleryImage.alt=`${slide.title} — project image ${galleryIndex+1} of ${total}`;
+    galleryEquipmentName.hidden=!galleryCombined;
+    galleryEquipmentName.textContent=galleryCombined?slide.title:'';
     updateGalleryDetails();
     galleryCount.textContent=`${galleryIndex+1} of ${total}`;
   }
   galleryPrev.disabled=galleryIndex===0 || !total;
   galleryNext.disabled=!total || galleryIndex>=total-1;
 }
-// Show a helpful error if a listed file is missing or its filename differs in case.
 galleryImage.addEventListener('error',()=>{
   if(galleryOverlay.hidden || !galleryFiles.length)return;
+  const slide=galleryFiles[galleryIndex];
   galleryImage.hidden=true;
   galleryStatus.hidden=false;
-  galleryStatus.textContent=`Image not found: ${galleryFiles[galleryIndex]}. Check its GitHub filename and folder.`;
+  galleryStatus.textContent=`Image not found: ${slide.folder}/${slide.filename}. Check its GitHub filename and folder.`;
 });
-function openProjectGallery(button){
-  const folder=button.dataset.gallery;
-  // Only known equipment folders can be opened.
-  if(!/^[a-z0-9-]+$/.test(folder))return;
-  const entries=window.MAKERSPACE_GALLERY_DATA?.[folder] || {};
-  galleryFolder=folder;
-  // Exact filenames and insertion order in the centralized data file control the gallery.
-  galleryFiles=Object.keys(entries).filter(name=>
-    /^[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp)$/i.test(name));
-  galleryIndex=0;galleryOpener=button;
-  document.getElementById('galleryTitle').textContent=`${button.dataset.galleryTitle} — Project Gallery`;
+function showGallery(slides,title,opener,combined){
+  galleryFiles=slides;
+  galleryIndex=0;
+  galleryOpener=opener;
+  galleryCombined=combined;
+  document.getElementById('galleryTitle').textContent=title;
   galleryOverlay.hidden=false;
   displayGalleryImage();
   galleryClose.focus();
+}
+function openProjectGallery(button){
+  const folder=button.dataset.gallery;
+  showGallery(equipmentGallerySlides(folder,button.dataset.galleryTitle),
+    `${button.dataset.galleryTitle} — Project Gallery`,button,false);
+}
+function openCombinedGallery(){
+  // Read machine titles and paths from the same buttons used by individual galleries.
+  // Order by equipment panel order, then by project order inside gallery-data.js.
+  const slides=Array.from(document.querySelectorAll('.viewGalleryButton')).flatMap(button=>
+    equipmentGallerySlides(button.dataset.gallery,button.dataset.galleryTitle));
+  showGallery(slides,'Makerspace Project Gallery',document.getElementById('allGalleries'),true);
 }
 function closeProjectGallery(){
   if(galleryOverlay.hidden)return;
   galleryOverlay.hidden=true;
   galleryImage.removeAttribute('src');galleryImage.hidden=true;
-  if(galleryOpener?.isConnected && !document.getElementById('equipmentPanel').hidden)galleryOpener.focus();
+  if(galleryOpener?.isConnected &&
+      (galleryOpener.id==='allGalleries' || !document.getElementById('equipmentPanel').hidden))
+    galleryOpener.focus();
   galleryOpener=null;
 }
 function galleryMove(step){
@@ -1284,6 +1309,7 @@ function galleryMove(step){
 }
 document.querySelectorAll('.viewGalleryButton').forEach(button=>
   button.addEventListener('click',()=>openProjectGallery(button)));
+document.getElementById('allGalleries').addEventListener('click',openCombinedGallery);
 galleryClose.addEventListener('click',closeProjectGallery);
 galleryPrev.addEventListener('click',()=>galleryMove(-1));
 galleryNext.addEventListener('click',()=>galleryMove(1));
@@ -1504,7 +1530,6 @@ viewer.on('load',()=>{
   openEquipmentInfo(request.index);
 });
 // ===== Find Equipment and tour-control actions =====
-document.getElementById('start').addEventListener('click',()=>goToView('s6start'));
 equipmentSelect.addEventListener('change',()=>{
   if(equipmentSelect.value==='')return;
   // Match the gold jump arrows: focus on equipment without opening its info panel.
