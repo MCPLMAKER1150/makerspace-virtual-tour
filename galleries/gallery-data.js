@@ -6,8 +6,15 @@ window.MAKERSPACE_GALLERY_DATA = {
       graphicFormat: 'Vector',
       additionalFinishing: 'Stainless Steel Polish',
       credit: 'Nick Adams - Staff'
+    },
+    'boss-co2-laser-02.jpg': {
+      material: 'Maple/Walnut Cutting Board',
+      graphicFormat: 'Vector',
+      additionalFinishing: 'None',
+      credit: 'Alyssa Peery - Staff - Courtesy of Vicki Wynn - Patron'
     }
   },
+
   'us-cutter-flhp': {
     'us-cutter-flhp-01.jpg': {
       material: 'T-Shirt',
@@ -15,5 +22,5 @@ window.MAKERSPACE_GALLERY_DATA = {
       additionalFinishing: 'None',
       credit: 'Abby Griffy - Patron'
     }
-  }  
+  }
 };
