@@ -1198,10 +1198,9 @@ distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
   });
 });
 
-// ===== Equipment project galleries · sequential GitHub images =====
-// Add photos as galleries/boss-co2-laser/project-01.webp, project-02.webp, etc.
-// Supports .webp, .jpg, .jpeg, or .png (in that order).
-// The tour discovers up to 12 consecutive images; no JSON/fetch needed for sandboxed iframes.
+// ===== Equipment project galleries · exact filenames from centralized metadata =====
+// Edit galleries/gallery-data.js to add/remove/reorder image entries.
+// The image filenames are the keys within each equipment folder; no numbering rule.
 const galleryOverlay=document.getElementById('galleryOverlay');
 const galleryDialog=document.getElementById('galleryDialog');
 const galleryImage=document.getElementById('galleryImage');
@@ -1212,77 +1211,68 @@ const galleryMaterial=document.getElementById('galleryMaterial');
 const galleryGraphicFormat=document.getElementById('galleryGraphicFormat');
 const galleryFinishing=document.getElementById('galleryFinishing');
 const galleryCredit=document.getElementById('galleryCredit');
-let galleryFolder='';
+const galleryPrev=document.getElementById('galleryPrev');
+const galleryNext=document.getElementById('galleryNext');
+const galleryClose=document.getElementById('galleryClose');
+let galleryFolder='',galleryFiles=[],galleryIndex=0,galleryOpener=null;
+function galleryRecord(){
+  const name=galleryFiles[galleryIndex] || '';
+  return window.MAKERSPACE_GALLERY_DATA?.[galleryFolder]?.[name] || {};
+}
 function updateGalleryDetails(){
-  // Metadata is read from an ordinary script file, which also loads in sandboxed iframes.
-  const file=(galleryFiles[galleryIndex]||'').split('/').pop();
-  const items=window.MAKERSPACE_GALLERY_DATA?.[galleryFolder] || {};
-  const record=items[file]||{};
+  const record=galleryRecord();
   galleryMaterial.textContent=record.material||'—';
   galleryGraphicFormat.textContent=record.graphicFormat||'—';
   galleryFinishing.textContent=record.additionalFinishing||'—';
   galleryCredit.textContent=record.credit||'—';
-  galleryDetails.hidden=!file;
+  galleryDetails.hidden=!galleryFiles.length;
 }
-const galleryPrev=document.getElementById('galleryPrev');
-const galleryNext=document.getElementById('galleryNext');
-const galleryClose=document.getElementById('galleryClose');
-let galleryFiles=[],galleryIndex=0,galleryOpener=null,galleryRun=0;
 function displayGalleryImage(){
   const total=galleryFiles.length;
-  if(!total){galleryImage.hidden=true;galleryStatus.hidden=false;
-    galleryStatus.textContent='No gallery images found yet. Add project-01.webp (or .jpg) to this equipment folder on GitHub.';
-    galleryDetails.hidden=true;galleryCount.textContent='';
+  if(!total){
+    galleryImage.hidden=true;
+    galleryImage.removeAttribute('src');
+    galleryStatus.hidden=false;
+    galleryStatus.textContent='No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.';
+    galleryDetails.hidden=true;
+    galleryCount.textContent='';
   }else{
-    galleryStatus.hidden=true;galleryImage.hidden=false;
-    galleryImage.src=galleryFiles[galleryIndex];
-    galleryImage.alt=`Project ${galleryIndex+1} for ${document.getElementById('galleryTitle').textContent}`;
+    const filename=galleryFiles[galleryIndex];
+    galleryStatus.hidden=true;
+    galleryImage.hidden=false;
+    galleryImage.src=`galleries/${galleryFolder}/${encodeURIComponent(filename)}`;
+    galleryImage.alt=`${document.getElementById('galleryTitle').textContent} — image ${galleryIndex+1}`;
     updateGalleryDetails();
     galleryCount.textContent=`${galleryIndex+1} of ${total}`;
   }
   galleryPrev.disabled=galleryIndex===0 || !total;
   galleryNext.disabled=!total || galleryIndex>=total-1;
 }
+// Show a helpful error if a listed file is missing or its filename differs in case.
+galleryImage.addEventListener('error',()=>{
+  if(galleryOverlay.hidden || !galleryFiles.length)return;
+  galleryImage.hidden=true;
+  galleryStatus.hidden=false;
+  galleryStatus.textContent=`Image not found: ${galleryFiles[galleryIndex]}. Check its GitHub filename and folder.`;
+});
 function openProjectGallery(button){
   const folder=button.dataset.gallery;
-  // Whitelist: only pre-defined repository folder names can be used.
+  // Only known equipment folders can be opened.
   if(!/^[a-z0-9-]+$/.test(folder))return;
-  galleryRun+=1;const currentRun=galleryRun;
-  galleryOpener=button;galleryFiles=[];galleryIndex=0;galleryFolder=folder;
+  const entries=window.MAKERSPACE_GALLERY_DATA?.[folder] || {};
+  galleryFolder=folder;
+  // Exact filenames and insertion order in the centralized data file control the gallery.
+  galleryFiles=Object.keys(entries).filter(name=>
+    /^[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp)$/i.test(name));
+  galleryIndex=0;galleryOpener=button;
   document.getElementById('galleryTitle').textContent=`${button.dataset.galleryTitle} — Project Gallery`;
   galleryOverlay.hidden=false;
-  galleryImage.hidden=true;galleryStatus.hidden=false;
-  galleryStatus.textContent='Loading gallery…';galleryDetails.hidden=true;galleryCount.textContent='';
-  galleryPrev.disabled=true;galleryNext.disabled=true;
+  displayGalleryImage();
   galleryClose.focus();
-  // Images are loaded only when requested. Stop at the first missing number.
-  // New files automatically appear the next time the gallery is opened.
-  const findNext=(n)=>{
-    if(currentRun!==galleryRun)return;
-    if(n>12){displayGalleryImage();return;}
-    const basename=`galleries/${folder}/project-${String(n).padStart(2,'0')}`;
-    const extensions=['webp','jpg','jpeg','png'];
-    const tryExtension=(i)=>{
-      if(currentRun!==galleryRun)return;
-      if(i>=extensions.length){displayGalleryImage();return;}
-      const path=`${basename}.${extensions[i]}`;
-      const probe=new Image();
-      probe.onload=()=>{
-        if(currentRun!==galleryRun)return;
-        galleryFiles.push(path);
-        displayGalleryImage();
-        findNext(n+1);
-      };
-      probe.onerror=()=>tryExtension(i+1);
-      probe.src=path;
-    };
-    tryExtension(0);
-  };
-  findNext(1);
 }
 function closeProjectGallery(){
   if(galleryOverlay.hidden)return;
-  galleryRun+=1;galleryOverlay.hidden=true;
+  galleryOverlay.hidden=true;
   galleryImage.removeAttribute('src');galleryImage.hidden=true;
   if(galleryOpener?.isConnected && !document.getElementById('equipmentPanel').hidden)galleryOpener.focus();
   galleryOpener=null;
