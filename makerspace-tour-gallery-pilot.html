@@ -182,6 +182,8 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 #controls.collapsed #controlsActions{margin:0;gap:0}
 #controls.collapsed #controlsActions #start,
 #controls.collapsed #controlsActions #showHelp{display:none}
+/* Keep the combined View Gallery action only inside the expanded Find Equipment panel. */
+#controls.collapsed #allGalleries{display:none!important}
 
 /* Fullscreen must include all navigation and equipment overlays, not just Pannellum. */
 /* ===== CSS · Fullscreen and fullscreen button ===== */
@@ -1484,7 +1486,7 @@ function collapseFindEquipment(){
   if(controls.classList.contains('collapsed'))return;
   controls.classList.add('collapsed');
   const button=document.getElementById('toggleControls');
-  button.textContent='Find Equipment';
+  button.textContent='Find Equipment/View Gallery';
   button.setAttribute('aria-expanded','false');
   placeTourControls();
 }
@@ -1539,7 +1541,7 @@ equipmentSelect.addEventListener('change',()=>{
 const toggle=document.getElementById('toggleControls');
 toggle.addEventListener('click',()=>{
   const hidden=document.getElementById('controls').classList.toggle('collapsed');
-  toggle.textContent=hidden?'Find Equipment':'Hide';
+  toggle.textContent=hidden?'Find Equipment/View Gallery':'Hide';
   toggle.setAttribute('aria-expanded',String(!hidden));
   placeTourControls();
 });
