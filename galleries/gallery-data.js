@@ -60,6 +60,15 @@ window.MAKERSPACE_GALLERY_DATA = {
     }
   },
 
+  'mopa-fiber-laser': {
+    'mopa-fiber-laser-01.jpg': {
+      material: 'Stainless Steel',
+      graphicFormat: 'Vector',
+      additionalFinishing: 'Cleaned with alcohol',
+      credit: 'Olivia Shelton - Staff and Rebekah Burgess - Staff'
+    }
+  },
+
   'us-cutter-flhp': {
     'us-cutter-flhp-01.jpg': {
       material: 'T-Shirt',
