@@ -1,5 +1,29 @@
 
 window.MAKERSPACE_GALLERY_DATA = {
+  'anycubic-photon-mono-x': {
+    'anycubic-photon-mono-x-01.jpg': {
+      material: 'Siraya Tech Fast Resin',
+      graphicFormat: 'STL',
+      additionalFinishing: 'Washing and Curing',
+      credit: 'Nick Adams - Staff'
+    }
+  },
+
+  'bambu-h2d': {
+    'bambu-h2d-01.jpg': {
+      material: 'Bambu Lab PLA Basic',
+      graphicFormat: 'STL',
+      additionalFinishing: 'None',
+      credit: 'Nick Adams - Staff'
+    },
+    'bambu-h2d-02.jpg': {
+      material: 'Bambu Lab PLA Basic',
+      graphicFormat: 'STL',
+      additionalFinishing: 'None',
+      credit: 'Nick Adams - Patron'
+    }
+  },
+
   'boss-co2-laser': {
     'boss-co2-laser-01.jpg': {
       material: 'Tumbler',
@@ -11,7 +35,28 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'Maple/Walnut Cutting Board',
       graphicFormat: 'Vector',
       additionalFinishing: 'None',
-      credit: 'Alyssa Peery - Staff - Courtesy of Vicki Wynn - Patron'
+      credit: 'Alyssa Peery - Staff - Material and Recipe Provided by: Vicki Wynn - Patron'
+    }
+  },
+
+  'graphtec-ce6000-60': {
+    'graphtec-ce6000-60-01.jpg': {
+      material: 'Oracal 651 Vinyl',
+      graphicFormat: 'Vector',
+      additionalFinishing: 'Multiple layers applied to laser-cut acrylic',
+      credit: 'Kadence Cavitt - Patron and Briley Cathey - Patron'
+    },
+    'graphtec-ce6000-60-02.jpg': {
+      material: 'Oracal 651 Vinyl',
+      graphicFormat: 'Vector',
+      additionalFinishing: 'Multiple layers applied to laser-cut acrylic',
+      credit: 'Eli Holt - Patron and Ethan Morgan - Patron'
+    },
+    'graphtec-ce6000-60-03.jpg': {
+      material: 'Oracal 651 Vinyl',
+      graphicFormat: 'Vector',
+      additionalFinishing: 'Multiple layers applied to laser-cut acrylic',
+      credit: 'Evie Powell - Patron'
     }
   },
 
@@ -21,6 +66,12 @@ window.MAKERSPACE_GALLERY_DATA = {
       graphicFormat: 'Raster Dye-Sublimation Print',
       additionalFinishing: 'None',
       credit: 'Abby Griffy - Patron'
+    },
+    'us-cutter-flhp-02.jpg': {
+      material: 'Heat transfer patches on fabric',
+      graphicFormat: 'Patches',
+      additionalFinishing: 'None',
+      credit: 'Nick Adams - Patron'
     }
   }
 };
