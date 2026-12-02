@@ -5,7 +5,7 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'Siraya Tech Fast Resin',
       graphicFormat: 'STL',
       additionalFinishing: 'Washing and Curing',
-      credit: 'Nick Adams - Staff'
+      credit: 'Nick Adams (Staff)'
     }
   },
 
@@ -14,13 +14,13 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'Bambu Lab PLA Basic',
       graphicFormat: 'STL',
       additionalFinishing: 'None',
-      credit: 'Nick Adams - Staff'
+      credit: 'Nick Adams (Staff)'
     },
     'bambu-h2d-02.jpg': {
       material: 'Bambu Lab PLA Basic',
       graphicFormat: 'STL',
       additionalFinishing: 'None',
-      credit: 'Nick Adams - Patron'
+      credit: 'Nick Adams (Patron)'
     }
   },
 
@@ -29,13 +29,13 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'Tumbler',
       graphicFormat: 'Vector',
       additionalFinishing: 'Stainless Steel Polish',
-      credit: 'Nick Adams - Staff'
+      credit: 'Nick Adams (Staff)'
     },
     'boss-co2-laser-02.jpg': {
       material: 'Maple/Walnut Cutting Board',
       graphicFormat: 'Vector',
       additionalFinishing: 'None',
-      credit: 'Alyssa Peery - Staff - Material and Recipe Provided by: Vicki Wynn - Patron'
+      credit: 'Alyssa Peery (Staff) — Material and recipe courtesy of Vicki Wynn (Patron)'
     }
   },
 
@@ -44,19 +44,19 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'Oracal 651 Vinyl',
       graphicFormat: 'Vector',
       additionalFinishing: 'Multiple layers applied to laser-cut acrylic',
-      credit: 'Kadence Cavitt - Patron and Briley Cathey - Patron'
+      credit: 'Kadence Cavitt & Briley Cathey (Patrons)'
     },
     'graphtec-ce6000-60-02.jpg': {
       material: 'Oracal 651 Vinyl',
       graphicFormat: 'Vector',
       additionalFinishing: 'Multiple layers applied to laser-cut acrylic',
-      credit: 'Eli Holt - Patron and Ethan Morgan - Patron'
+      credit: 'Eli Holt & Ethan Morgan (Patrons)'
     },
     'graphtec-ce6000-60-03.jpg': {
       material: 'Oracal 651 Vinyl',
       graphicFormat: 'Vector',
       additionalFinishing: 'Multiple layers applied to laser-cut acrylic',
-      credit: 'Evie Powell - Patron'
+      credit: 'Evie Powell (Patron)'
     }
   },
 
@@ -65,7 +65,7 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'Stainless Steel',
       graphicFormat: 'Vector',
       additionalFinishing: 'Cleaned with alcohol',
-      credit: 'Olivia Shelton - Staff and Rebekah Burgess - Staff'
+      credit: 'Olivia Shelton & Rebekah Burgess (Staff)'
     }
   },
 
@@ -74,13 +74,13 @@ window.MAKERSPACE_GALLERY_DATA = {
       material: 'T-Shirt',
       graphicFormat: 'Raster Dye-Sublimation Print',
       additionalFinishing: 'None',
-      credit: 'Abby Griffy - Patron'
+      credit: 'Abby Griffy (Patron)'
     },
     'us-cutter-flhp-02.jpg': {
       material: 'Heat transfer patches on fabric',
       graphicFormat: 'Patches',
       additionalFinishing: 'None',
-      credit: 'Nick Adams - Patron'
+      credit: 'Nick Adams (Patron)'
     }
   }
 };
