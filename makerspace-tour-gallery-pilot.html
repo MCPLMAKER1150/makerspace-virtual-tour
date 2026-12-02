@@ -1067,7 +1067,7 @@ const equipment = [
 
 // ===== Panorama JPEG paths and scene configuration =====
 const sceneDefinitions={};
-for(let n=1;n<=9;n++)sceneDefinitions[`scene${n}`]={type:'equirectangular',panorama:`R00100${16+n}E.jpg`,hotSpots:[]};
+for(let n=1;n<=9;n++)sceneDefinitions[`scene${n}`]={type:'equirectangular',panorama:`panoramas/R00100${16+n}E.jpg`,hotSpots:[]};
 // ===== Create in-panorama equipment hotspots =====
 // One in-panorama information marker per equipment entry.
 // All except the relocated Scene 7 heat press use independently recorded hotspot bearings.
