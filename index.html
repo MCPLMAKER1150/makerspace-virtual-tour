@@ -2,11 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Makerspace Virtual Tour</title>
-<!-- ===== Pannellum dependencies ===== -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css">
 <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
 <style>
-/* ===== CSS · Page layout and Find Equipment panel ===== */
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;font:15px Arial,sans-serif}
 #panorama{width:100%;height:100dvh}
@@ -21,15 +19,12 @@ html,body{margin:0;width:100%;height:100%;font:15px Arial,sans-serif}
 #controls.collapsed{top:12px;bottom:auto;left:auto;right:12px;width:auto;max-width:none;padding:0;background:transparent;border:0;box-shadow:none;overflow:visible}
 #controls.collapsed #toggleControls{float:none;margin:0!important;background:#1e2b4b;color:#fff;border:1px solid #e99c37;box-shadow:0 2px 8px #0005;border-radius:8px;padding:9px 13px}
 #controls.collapsed #toggleControls:hover{background:#2e3a58}
-
-/* ===== CSS · Compass placement and base UI ===== */
 #navPanel{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(30,43,75,.94);border:1px solid rgba(233,156,55,.44);color:white;border-radius:14px;padding:10px;box-shadow:0 4px 18px #0007;max-width:calc(100vw - 20px)}
 .navTitle{font-size:12px;text-align:center;margin:0 0 8px}
 .navHelp{font-size:11px;color:#d4e0e6;text-align:center;margin:6px 0 0}
 button:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
 @media(max-width:600px){#controls{max-height:44dvh;overflow:auto}#navPanel{bottom:6px;padding:8px}#controls h1{font-size:14px}}
 </style><style>
-/* ===== CSS · Compass size and navigation chevrons ===== */
 #navPanel{width:195px}
 #radar{width:169px;height:169px;position:relative;border-radius:50%;margin:auto;background:radial-gradient(circle,#2e3a58 0 30%,#293653 31% 65%,#1e2b4b 66% 100%);border:1px solid rgba(255,255,255,.62)}
 #radar::after{content:'';position:absolute;left:50%;top:50%;height:44%;border-left:2px dashed rgba(255,255,255,.58);transform:translateX(-50%);pointer-events:none;opacity:.5}
@@ -45,26 +40,14 @@ button:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
 
 /* Makerspace brand palette from supplied image: navy #1E2B4B, slate #2E3A58,
    white #FFFFFF, gold #E99C37. Scene exits stay white; equipment is gold. */
-/* ===== CSS · Equipment icons in compass ===== */
-#equipmentMarkers{position:absolute;inset:0;pointer-events:none}
-.equipmentMarker{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;
-  display:grid;place-items:center;padding:0;border:1.5px solid #fff;border-radius:50%;
-  color:#1e2b4b;background:#e99c37;box-shadow:0 2px 6px rgba(0,0,0,.45);
-  pointer-events:auto;cursor:pointer;z-index:6;transition:background-color .15s ease}
-.equipmentMarker:hover,.equipmentMarker:focus-visible{background:#fff;border-color:#e99c37;outline:2px solid #e99c37;outline-offset:1px}
-.equipmentMarker svg{width:15px;height:15px;display:block;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #navPanel .compactLegend{display:flex;align-items:center;justify-content:center;gap:12px;margin:7px 0 0;font-size:10px;color:#fff}
-#navPanel .legendIcon{display:inline-block;vertical-align:-2px;margin-right:4px;width:8px;height:8px;border-radius:50%;background:#e99c37}
 #navPanel .legendArrow{display:inline-block;margin-right:3px;font-size:15px;line-height:8px}
-@media(max-width:600px){.equipmentMarker{width:20px;height:20px}.equipmentMarker svg{width:12px;height:12px}#navPanel .compactLegend{gap:9px;font-size:9px}}
+@media(max-width:600px){#navPanel .compactLegend{gap:9px;font-size:9px}}
 
 /* Panorama information markers for all equipment; one marker covers both H2D printers. */
-/* ===== CSS · In-panorama equipment hotspots ===== */
 .pnlm-hotspot.equipment-info-hotspot{width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#2e3a58;box-shadow:0 3px 10px #0009;cursor:pointer;box-sizing:border-box;display:grid;place-items:center}
 .pnlm-hotspot.equipment-info-hotspot::before{content:'i';font:700 24px/1 Georgia,serif;color:white}
 .pnlm-hotspot.equipment-info-hotspot:hover,.pnlm-hotspot.equipment-info-hotspot:focus-visible{background:#1e2b4b;outline:2px solid #e99c37;outline-offset:2px}
-
-/* ===== CSS · Distant Equipment Jump Hotspots ===== */
 .pnlm-hotspot.equipment-jump-hotspot{
   width:30px;height:30px;border-radius:50%;border:2px solid #fff;
   background:#e99c37;color:#1e2b4b;box-shadow:0 3px 10px #0009;
@@ -94,7 +77,6 @@ button:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
 .equipment-jump-hotspot:focus-visible .equipment-jump-tooltip{display:block}
 
 /* Keep the popup separate from the compass and the equipment selector. */
-/* ===== CSS · Equipment information panel ===== */
 #equipmentPanel{position:absolute;z-index:40;top:16px;right:16px;width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border-radius:14px;padding:20px;color:#fff;background:rgba(30,43,75,.97);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 25px #0008}
 #equipmentPanel[hidden]{display:none}
 #navPanel[hidden]{display:none!important}
@@ -122,30 +104,27 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   #equipmentPanelHeader::before{display:block;position:absolute;top:6px;left:50%;transform:translateX(-50%);
     width:42px;height:4px;border-radius:5px;background:rgba(255,255,255,.65)}
 }
-
-/* ===== CSS · Touch target sizes ===== */
 /* Phone-friendly interaction targets while preserving a small visible marker. */
 .exitMarker{width:42px;height:42px}
 .exitMarker::before{inset:9px}
-.equipmentMarker{width:42px;height:42px;border:0;box-shadow:none;background:transparent;color:#1e2b4b}
-.equipmentMarker::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#e99c37;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none}
-.equipmentMarker:hover,.equipmentMarker:focus-visible{background:transparent;border:0;outline:2px solid #e99c37;outline-offset:0}
-.equipmentMarker:hover::before,.equipmentMarker:focus-visible::before{background:white}
-.equipmentMarker svg{position:relative;z-index:1;width:15px;height:15px}
 #navPanel .compactLegend{margin-top:5px}
-@media(max-width:600px){#navPanel{width:180px}#radar{width:156px;height:156px}.exitMarker{width:42px;height:42px}.equipmentMarker{width:42px;height:42px}.equipmentMarker svg{width:14px;height:14px}}
-@media(pointer:coarse){.exitMarker,.equipmentMarker{min-width:44px;min-height:44px}}
-/* ===== CSS · Welcome and Help guide ===== */
-#welcomeGuide{position:absolute;z-index:39;top:12px;right:12px;width:min(340px,calc(100vw - 24px));border:1px solid #e99c37;background:rgba(30,43,75,.98);color:white;border-radius:12px;padding:16px;box-shadow:0 8px 22px #0008}
+@media(max-width:600px){#navPanel{width:180px}#radar{width:156px;height:156px}.exitMarker{width:42px;height:42px}}
+@media(pointer:coarse){.exitMarker{min-width:44px;min-height:44px}}
+#welcomeGuide{position:absolute;z-index:39;top:12px;right:12px;width:min(340px,calc(100vw - 24px));border:1px solid #e99c37;background:rgba(30,43,75,.98);color:white;border-radius:12px;padding:16px;box-shadow:0 8px 22px #0008;max-height:calc(100dvh - 24px);overflow-y:auto}
 #welcomeGuide[hidden]{display:none}
 #welcomeGuide h2{margin:0 0 8px;font-size:18px}
 #welcomeGuide p{font-size:14px;line-height:1.5;margin:0 0 12px}
+/* Image quality options appear in Help only, never in the opening welcome. */
+#qualityOptions[hidden]{display:none}
+#qualityOptions{border:1px solid rgba(233,156,55,.55);border-radius:9px;padding:10px 12px;margin:0 0 12px}
+#qualityOptions legend{font-weight:700;color:#ffca78;padding:0 4px}
+#qualityOptions label{display:flex;align-items:flex-start;gap:9px;margin:8px 0;cursor:pointer;font-size:13px;line-height:1.35}
+#qualityOptions input{margin:2px 0 0;flex:none;accent-color:#e99c37}
+#qualityOptions .qualityNote{font-size:11px;color:#d4e0e6;margin:8px 0 0}
 #welcomeDone{border:0;border-radius:7px;padding:9px 16px;background:#e99c37;color:#1e2b4b;font-weight:700;cursor:pointer}
 @media(max-width:600px){#welcomeGuide{top:10px;left:50%;right:auto;transform:translateX(-50%);width:min(340px,calc(100vw - 20px))}}
-@media(prefers-reduced-motion:reduce){.equipmentMarker{transition:none}}
 
 /* Loading failure recovery is shown only if Pannellum reports an error. */
-/* ===== CSS · Loading error and retry ===== */
 #tourLoadError[hidden]{display:none}
 #tourLoadError{position:absolute;z-index:55;left:50%;top:50%;transform:translate(-50%,-50%);
   width:min(390px,calc(100vw - 30px));background:#1e2b4b;color:#fff;
@@ -158,7 +137,6 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 /* On short, touch-controlled landscape embeds, the compass defaults to a
    compact button so it doesn't cover the panorama. Tap to expand temporarily.
    Normal desktop and portrait layouts are unchanged. */
-/* ===== CSS · Landscape phone compass ===== */
 #landscapeCompassToggle{display:none}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
   #navPanel{left:auto;right:8px;bottom:8px;transform:none}
@@ -173,18 +151,17 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 }
 
 /* Compact Find Equipment controls: action buttons share one bottom row. */
-/* ===== CSS · Compact Find Equipment buttons ===== */
 #controls #bodyControls label{margin:0 0 6px}
 #controls #controlsActions{display:flex;align-items:stretch;gap:6px;margin-top:9px}
 #controls #controlsActions button{margin:0!important;padding:8px 9px;min-width:0;line-height:1.3;font-size:13px;float:none}
-#controls #start{flex:1 1 auto;text-align:center}
+#controls #allGalleries{flex:1 1 auto;text-align:center}
 #controls #showHelp,#controls #toggleControls{flex:0 0 auto}
 #controls.collapsed #controlsActions{margin:0;gap:0}
-#controls.collapsed #controlsActions #start,
 #controls.collapsed #controlsActions #showHelp{display:none}
+/* Keep the combined View Gallery action only inside the expanded Find Equipment panel. */
+#controls.collapsed #allGalleries{display:none!important}
 
 /* Fullscreen must include all navigation and equipment overlays, not just Pannellum. */
-/* ===== CSS · Fullscreen and fullscreen button ===== */
 #tourShell{position:relative;width:100%;height:100dvh;overflow:hidden;background:#000}
 #tourShell #panorama{height:100%}
 #tourShell:fullscreen{width:100%;height:100%;background:#000}
@@ -196,15 +173,15 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   border-radius:4px;font:700 19px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0004}
 #tourFullscreen:hover{background:#eee}
 #tourFullscreen:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
+/* Hide fullscreen when the browser cannot fullscreen the entire tour. */
+#tourFullscreen[hidden],#tourFullscreen.pnlm-docked[hidden]{display:none!important}
 
 /* Dock our fullscreen control in Pannellum's own control column. It therefore
    follows the zoom / orientation controls instead of overlapping them. */
-/* ===== CSS · Fullscreen button docking ===== */
 #tourFullscreen.pnlm-docked{position:relative;top:auto;left:auto;right:auto;
   display:grid;margin-top:4px;z-index:3}
 /* On narrow screens put the opened equipment menu away from the bottom-center
    compass. */
-/* ===== CSS · Mobile Find Equipment placement ===== */
 @media(max-width:600px){
   #controls:not(.collapsed){top:12px;bottom:auto;left:auto;right:10px;
     width:min(300px,calc(100vw - 90px));max-height:min(50dvh,380px);overflow:auto}
@@ -212,7 +189,6 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 
 
 /* Equipment panel: close and swipe controls share the heading area, not a separate bar. */
-/* ===== CSS · Compact equipment heading and dismissal ===== */
 #equipmentPanelHeader{
   position:sticky;top:-20px;z-index:5;height:44px;min-height:44px;
   margin:-12px -12px -44px;padding:4px 4px 0 0;
@@ -227,8 +203,6 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   #equipmentPanelHeader::before{top:1px}
   #equipmentPanel .equipmentInfoContent>h2:first-child{padding-top:12px;min-height:48px}
 }
-
-/* ===== CSS · Desktop and Mobile Find Equipment Position ===== */
 /* Keep the collapsed button and expanded panel in the same top-right corner. */
 #tourShell > #controls,
 #tourShell > #controls.collapsed {
@@ -247,8 +221,6 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
     left:auto;
   }
 }
-
-/* ===== CSS · Smaller Jump Arrows on Phones ===== */
 /* Keep a comfortable 44px tap area while drawing a smaller 20px gold marker. */
 @media (pointer:coarse) and (max-width:950px){
   .pnlm-hotspot.equipment-jump-hotspot{
@@ -269,39 +241,93 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   .pnlm-hotspot.equipment-jump-hotspot:focus-visible::after{background:#ffbd5b}
   .pnlm-hotspot.equipment-jump-hotspot .equipment-jump-tooltip{z-index:2}
 }
+#equipmentPanel .viewGalleryButton{display:inline-flex;align-items:center;gap:9px;margin:12px 0 5px;
+  padding:10px 15px;border:1px solid #e99c37;border-radius:9px;background:#e99c37;
+  color:#1e2b4b;font:700 14px Arial,sans-serif;cursor:pointer}
+#equipmentPanel .viewGalleryButton::before{content:'▧';font-size:20px;line-height:14px}
+#equipmentPanel .viewGalleryButton:hover{background:#ffbd5b}
+#galleryOverlay[hidden]{display:none!important}
+#galleryOverlay{position:absolute;inset:0;z-index:1000;padding:12px;
+  display:flex;justify-content:center;align-items:center;background:rgba(8,15,29,.92);
+  color:white;font:15px Arial,sans-serif}
+#galleryDialog{width:min(900px,100%);max-height:calc(100dvh - 24px);
+  display:flex;flex-direction:column;min-height:0;gap:10px;
+  padding:16px;background:#1e2b4b;border:1px solid #e99c37;
+  border-radius:15px;box-shadow:0 10px 35px #000a}
+#galleryHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#galleryTitle{font-size:18px;line-height:1.25;margin:0}
+/* The image counter sits within the image frame in both gallery modes. */
+#galleryCount{position:absolute;bottom:10px;right:10px;z-index:2;font-size:12px;
+  color:#fff;margin:0;padding:5px 9px;background:rgba(30,43,75,.85);
+  border-radius:6px;font-weight:600;pointer-events:none}
+#galleryCount:empty{display:none}
+#galleryClose{flex:none;width:40px;height:40px;border:1px solid #9eabc4;
+  border-radius:9px;background:#2e3a58;color:#fff;font-size:27px;cursor:pointer}
+#galleryMain{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:0}
+#galleryImageFrame{position:relative;display:flex;align-items:center;justify-content:center;min-height:140px;
+  min-width:0;overflow:hidden;background:#101928;border-radius:9px;touch-action:pan-y}
+#galleryImage{display:block;max-width:100%;max-height:min(64dvh,680px);width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#galleryImage[hidden]{display:none}
+#galleryPrev,#galleryNext{height:52px;border-radius:8px;border:1px solid #9eabc4;
+  background:#2e3a58;color:#fff;font-size:28px;cursor:pointer}
+#galleryPrev:disabled,#galleryNext:disabled{opacity:.3;cursor:default}
+/* Project-specific information follows each image; consistent labels for all galleries. */
+#galleryDetails{margin:2px auto 0;width:min(620px,100%);font-size:13px;color:#e2e7f1;
+  overflow-y:auto;max-height:32dvh;flex-shrink:1}
+#galleryDetails[hidden]{display:none}
+#galleryDetails dl{display:grid;grid-template-columns:minmax(112px,auto) minmax(0,1fr);
+  margin:0;gap:7px 16px;padding:7px 3px}
+#galleryDetails dt{font-weight:700;color:#ffca78}
+#galleryDetails dd{margin:0;overflow-wrap:anywhere}
+#galleryEquipmentLabel[hidden],#galleryEquipment[hidden]{display:none!important}
+@media(max-width:600px){#galleryDetails{font-size:12px;max-height:35dvh}
+  #galleryDetails dl{gap:6px 10px;grid-template-columns:minmax(100px,auto) minmax(0,1fr)}}
+#galleryStatus{padding:30px 12px;text-align:center;color:#e2e7f1;line-height:1.5}
+#galleryStatus[hidden]{display:none}
+/* Only show the loading indicator for images that are not ready quickly. */
+#galleryStatus.loading::before{content:"";display:block;width:22px;height:22px;
+  border:3px solid rgba(255,202,120,.25);border-top-color:#ffca78;
+  border-radius:50%;margin:0 auto 12px;animation:gallerySpin .85s linear infinite}
+@keyframes gallerySpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#galleryStatus.loading::before{animation:none;
+  border-color:#ffca78;border-style:dotted}}
+@media(max-width:600px){#galleryOverlay{padding:6px}#galleryDialog{padding:10px;gap:8px;max-height:calc(100dvh - 12px)}
+  #galleryMain{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}
+  #galleryPrev,#galleryNext{height:44px;font-size:24px}#galleryTitle{font-size:15px}
+  #galleryImage{max-height:62dvh}#galleryClose{width:38px;height:38px}}
 </style>
 </head><body>
-<!-- ===== HTML · Main tour container ===== -->
 <div id="tourShell">
 <div id="panorama" aria-label="360-degree makerspace panorama"></div>
-<!-- ===== HTML · Panorama load error notice ===== -->
 <div id="tourLoadError" role="alert" aria-live="assertive" hidden>
   <h2>Panorama Couldn't Load</h2>
   <p>The 360° image may have been interrupted by a slow connection. Please try again.</p>
   <button id="retryTour" type="button">Retry Loading Tour</button>
 </div>
-<!-- ===== HTML · Find Equipment dropdown and controls ===== -->
 <section id="controls" aria-label="Tour controls">
 <div id="bodyControls">
 <label for="equipmentSelect">Find Equipment</label><select id="equipmentSelect"><option value="">Choose equipment…</option></select>
 </div>
 <div id="controlsActions">
-<button id="start" type="button">Return to Tour Start</button>
+<button id="allGalleries" type="button" aria-haspopup="dialog">View Gallery</button>
 <button id="showHelp" type="button" aria-haspopup="dialog">Help</button>
 <button id="toggleControls" type="button" aria-expanded="true">Hide</button>
 </div>
 </section>
-
-<!-- ===== HTML · Welcome and Help panel ===== -->
 <section id="welcomeGuide" aria-label="Tour instructions" hidden>
 <h2>Welcome to the Makerspace!</h2>
-<p>Drag or swipe to look around. Use white arrows to move between scenes, or select an equipment icon to see a machine and its information.</p>
+<p>Drag or swipe to look around the makerspace. Use the arrows in the compass at the bottom of the screen to navigate between areas of the makerspace. Next to each piece of equipment, tap the gold arrow to jump to it, then tap the information icon to see its details. Use the Find Equipment/View Gallery as a shortcut too!</p>
+<fieldset id="qualityOptions" hidden>
+  <legend>Panorama Image Quality</legend>
+  <label><input type="radio" name="panoramaQuality" value="auto" checked><span><strong>Automatic (recommended)</strong> — Faster loading on touch-primary devices; high quality on mouse/trackpad devices.</span></label>
+  <label><input type="radio" name="panoramaQuality" value="high"><span><strong>High Quality</strong> — Original high-resolution panoramas.</span></label>
+  <label><input type="radio" name="panoramaQuality" value="fast"><span><strong>Faster Loading</strong> — Smaller panoramas; reduced image detail.</span></label>
+  <p class="qualityNote">Changing this setting refreshes the tour while keeping your current location and view.</p>
+</fieldset>
 <button type="button" id="welcomeDone">Got It</button>
 </section>
-<!-- ===== HTML · Equipment information content ===== -->
 <aside id="equipmentPanel" role="dialog" aria-modal="false" aria-label="Equipment information" tabindex="-1" hidden>
 <div id="equipmentPanelHeader"><button type="button" id="closeEquipmentPanel" aria-label="Close equipment information">×</button></div>
-<!-- ===== Equipment 01 · Bambu Lab H2D ===== -->
 <section class="equipmentInfoContent" data-equipment="0" hidden>
 <h2>Bambu Lab H2D</h2>
 <p class="subhead">Two identical FDM 3D printers</p>
@@ -313,10 +339,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Bambu Studio (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="bambu-h2d" data-gallery-title="Bambu Lab H2D" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 02 · MOPA Fiber Laser ===== -->
 <section class="equipmentInfoContent" data-equipment="1" hidden>
 <h2>MOPA Fiber Laser</h2>
 <h3>How It Works</h3>
@@ -326,10 +352,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Lightburn (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="mopa-fiber-laser" data-gallery-title="MOPA Fiber Laser" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 03 · Anycubic Photon Mono X ===== -->
 <section class="equipmentInfoContent" data-equipment="2" hidden>
 <h2>Anycubic Photon Mono X — MSLA Printer</h2>
 <h3>How It Works</h3>
@@ -340,12 +366,12 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Chitubox (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="anycubic-photon-mono-x" data-gallery-title="Anycubic Photon Mono X — MSLA Printer" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 04 · Boss LS2440 CO2 Laser ===== -->
 <section class="equipmentInfoContent" data-equipment="3" hidden>
-<h2>Boss LS2440 — CO₂ Laser</h2>
+<h2>Boss LS2440 — CO2 Laser</h2>
 <h3>How It Works</h3>
 <p>Cutting Area: 24x40in</p>
 <p><strong>Approved Materials:</strong> acrylic, anodized aluminum, balsa wood, basswood, birch wood, birch plywood, cardboard, ceramic, glass, granite, leather, powder-coated metal, mirror - back side, paper, Romark-multicolored, rubber, foam, and tumblers</p>
@@ -353,10 +379,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Lightburn (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="boss-co2-laser" data-gallery-title="Boss LS2440 — CO2 Laser" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 05 · Peopoly Phenom ===== -->
 <section class="equipmentInfoContent" data-equipment="4" hidden>
 <h2>Peopoly Phenom — Resin Printer</h2>
 <h3>How It Works</h3>
@@ -367,10 +393,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Chitubox (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="peopoly-phenom" data-gallery-title="Peopoly Phenom — Resin Printer" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 06 · Budget RL2700 Laminator ===== -->
 <section class="equipmentInfoContent" data-equipment="5" hidden>
 <h2>Budget RL2700 — Laminator</h2>
 <h3>How It Works</h3>
@@ -381,8 +407,8 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>No software required</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy and waiver/release</p>
+<button type="button" class="viewGalleryButton" data-gallery="budget-rl2700-laminator" data-gallery-title="Budget RL2700 — Laminator" aria-haspopup="dialog">View Gallery</button>
 </section>
-<!-- ===== Equipment 07 · Brother SE1900 Embroidery ===== -->
 <section class="equipmentInfoContent" data-equipment="6" hidden>
 <h2>Brother SE1900 — Embroidery Machine</h2>
 <h3>How It Works</h3>
@@ -391,16 +417,16 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Initial Stitch (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="brother-se1900" data-gallery-title="Brother SE1900 — Embroidery Machine" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 08 · Revopoint MetroY 3D Scanner ===== -->
 <section class="equipmentInfoContent" data-equipment="7" hidden>
 <h2>Revopoint MetroY — 3D Scanner</h2>
 <h3>Information</h3>
 <p>Information coming soon.</p>
+<button type="button" class="viewGalleryButton" data-gallery="revopoint-metroy" data-gallery-title="Revopoint MetroY — 3D Scanner" aria-haspopup="dialog">View Gallery</button>
 </section>
-<!-- ===== Equipment 09 · Graphtec CE6000-60 Vinyl Cutter ===== -->
 <section class="equipmentInfoContent" data-equipment="8" hidden>
 <h2>Graphtec CE6000-60 — Vinyl Cutter</h2>
 <h3>How It Works</h3>
@@ -411,10 +437,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>Flexi (available on makerspace pcs)</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="graphtec-ce6000-60" data-gallery-title="Graphtec CE6000-60 — Vinyl Cutter" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 10 · Epson SureColor T5770D Printer ===== -->
 <section class="equipmentInfoContent" data-equipment="9" hidden>
 <h2>Epson SureColor T5770D — Large Format Printer</h2>
 <h3>How It Works</h3>
@@ -425,10 +451,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>PDF files only</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy, waiver/release, and training documents</p>
+<button type="button" class="viewGalleryButton" data-gallery="epson-surecolor-t5770d" data-gallery-title="Epson SureColor T5770D — Large Format Printer" aria-haspopup="dialog">View Gallery</button>
 <h3>Resources</h3>
 <p><a href="https://www.marshallcolibrary.org/form/makerspace-equipment-training-re" target="_blank" rel="noopener noreferrer">Apply For Training</a></p>
 </section>
-<!-- ===== Equipment 11 · US Cutter FLHP Heat Press ===== -->
 <section class="equipmentInfoContent" data-equipment="10" hidden>
 <h2>US Cutter FLHP — Heat Press</h2>
 <h3>How It Works</h3>
@@ -437,26 +463,51 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <p>No software required</p>
 <h3>Warning</h3>
 <p>Must sign makerspace policy and waiver/release</p>
+<button type="button" class="viewGalleryButton" data-gallery="us-cutter-flhp" data-gallery-title="US Cutter FLHP — Heat Press" aria-haspopup="dialog">View Gallery</button>
 </section>
-<!-- ===== Equipment 12 · Electronics Cart ===== -->
 <section class="equipmentInfoContent" data-equipment="11" hidden>
 <h2>Electronics Cart</h2>
 <h3>Warning</h3>
 <p>Must sign makerspace policy and waiver/release</p>
+<button type="button" class="viewGalleryButton" data-gallery="electronics-cart" data-gallery-title="Electronics Cart" aria-haspopup="dialog">View Gallery</button>
 </section>
 </aside>
-<!-- ===== HTML · Compass navigation ===== -->
+<div id="galleryOverlay" hidden>
+  <section id="galleryDialog" role="dialog" aria-modal="true" aria-labelledby="galleryTitle" tabindex="-1">
+    <header id="galleryHeader">
+      <div><h2 id="galleryTitle">Makerspace Project Gallery</h2></div>
+      <button type="button" id="galleryClose" aria-label="Close project gallery">×</button>
+    </header>
+    <div id="galleryMain">
+      <button type="button" id="galleryPrev" aria-label="Previous project image">‹</button>
+      <div id="galleryImageFrame">
+        <img id="galleryImage" alt="" draggable="false" hidden>
+        <p id="galleryCount" aria-live="polite"></p>
+        <p id="galleryStatus" role="status" aria-live="polite">Loading gallery…</p>
+      </div>
+      <button type="button" id="galleryNext" aria-label="Next project image">›</button>
+    </div>
+    <div id="galleryDetails" aria-live="polite" hidden>
+      <dl>
+        <dt id="galleryEquipmentLabel" hidden>Equipment</dt><dd id="galleryEquipment" hidden></dd>
+        <dt>Material</dt><dd id="galleryMaterial"></dd>
+        <dt>Graphic Format</dt><dd id="galleryGraphicFormat"></dd>
+        <dt>Additional Finishing</dt><dd id="galleryFinishing"></dd>
+        <dt>Credit</dt><dd id="galleryCredit"></dd>
+      </dl>
+    </div>
+  </section>
+</div>
 <nav id="navPanel" aria-label="Directional compass">
 <button type="button" id="landscapeCompassToggle" aria-expanded="false" aria-controls="compassContents">Compass</button>
-<div id="compassContents"><div id="radar"><div id="exits"></div><div id="equipmentMarkers"></div><div id="you">YOU ↑</div></div>
-<div class="compactLegend" aria-hidden="true"><span><span class="legendArrow">⌃</span> Next Area</span><span><span class="legendIcon"></span> Equipment</span></div></div>
+<div id="compassContents"><div id="radar"><div id="exits"></div><div id="you">YOU ↑</div></div>
+<div class="compactLegend" aria-hidden="true"><span><span class="legendArrow">⌃</span> Move to Another Area</span></div></div>
 </nav>
 <button type="button" id="tourFullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button>
 </div>
-<!-- ===== JavaScript · Tour behavior ===== -->
+<script src="galleries/gallery-data.js"></script>
 <script>
 'use strict';
-// ===== Camera presets and arrival views =====
 const views = {
   "s1start": {
     "label": "Scene 1 — Start, facing Scene 2",
@@ -606,7 +657,6 @@ const views = {
     "hfov": 120
   }
 };
-// ===== Scene-to-scene navigation links =====
 const links = [
   {
     "id": "nav1",
@@ -843,7 +893,6 @@ const links = [
     "rotation": 0
   }
 ];
-// ===== Equipment positions and camera framing =====
 const equipment = [
   {
     "name": "Bambu Lab H2D — FDM 3D Printers",
@@ -873,7 +922,7 @@ const equipment = [
     "hfov": 102.4227967
   },
   {
-    "name": "Boss LS2440 — CO₂ Laser Cutter",
+    "name": "Boss LS2440 — CO2 Laser Cutter",
     "scene": "scene3",
     "pitch": -12.42492188,
     "yaw": -107.9406264,
@@ -954,16 +1003,50 @@ const equipment = [
     "hfov": 98.95486621
   }
 ];
-
-// ===== Panorama JPEG paths and scene configuration =====
+// Prefer primary pointing capability, not iframe width or network information.
+// Manual preference is optional and persisted for future visits.
+const panoramaQualityKey='makerspaceTourPanoramaQualityV1';
+const panoramaRestoreKey='makerspaceTourQualityViewV1';
+const primaryTouchPointer=window.matchMedia('(pointer: coarse)').matches;
+let panoramaQualityPreference='auto';
+try {
+  const savedQuality=localStorage.getItem(panoramaQualityKey);
+  if(['auto','high','fast'].includes(savedQuality))panoramaQualityPreference=savedQuality;
+} catch(err) {} // Storage may be restricted in some third-party iframe environments.
+// A URL preference also works when browsers block storage in third-party iframes.
+const urlQuality=new URLSearchParams(window.location.search).get('quality');
+if(['auto','high','fast'].includes(urlQuality))panoramaQualityPreference=urlQuality;
+function panoramaImageSet(preference){
+  if(preference==='high')return 'high';
+  if(preference==='fast')return 'fast';
+  return primaryTouchPointer?'fast':'high';
+}
+const selectedPanoramaSet=panoramaImageSet(panoramaQualityPreference);
+function panoramaImagePath(n){
+  const filename=`R00100${16+n}E`;
+  return selectedPanoramaSet==='fast'
+    ? `panoramas_resized/${filename}-R.jpg`
+    : `panoramas/${filename}.jpg`;
+}
+// Restore the exact scene and camera after a quality-change refresh.
+let qualityReturnView=null;
+try {
+  const savedView=sessionStorage.getItem(panoramaRestoreKey);
+  if(savedView){
+    sessionStorage.removeItem(panoramaRestoreKey);
+    const parsed=JSON.parse(savedView);
+    if(/^scene[1-9]$/.test(parsed.scene) &&
+       [parsed.pitch,parsed.yaw,parsed.hfov].every(Number.isFinite)){
+      qualityReturnView=parsed;
+    }
+  }
+} catch(err) {} // A failed storage read should not prevent the tour loading.
 const sceneDefinitions={};
-for(let n=1;n<=9;n++)sceneDefinitions[`scene${n}`]={type:'equirectangular',panorama:`panoramas/R00100${16+n}E.jpg`,hotSpots:[]};
-// ===== Create in-panorama equipment hotspots =====
+for(let n=1;n<=9;n++)sceneDefinitions[`scene${n}`]={type:'equirectangular',panorama:panoramaImagePath(n),hotSpots:[]};
 // One in-panorama information marker per equipment entry.
 // All except the relocated Scene 7 heat press use independently recorded hotspot bearings.
 // The heat press marker temporarily uses its Scene 7 viewing coordinates:
 // its original hotspot pitch/yaw belonged to Scene 8, not Scene 7.
-// ===== Equipment hotspot overrides =====
 const equipmentHotspotPositionOverrides = {
   10: {pitch:-16.1754, yaw:134.2238} // Heat press: provisional, refine when measured
 };
@@ -990,15 +1073,14 @@ equipment.forEach((item,index)=>{
     clickHandlerFunc:function(){openEquipmentInfo(index,document.activeElement);}
   });
 });
-// ===== Distant Equipment Jump Hotspots · Scenes 1–9 =====
 // Scene, pitch and yaw are measured from the source panorama. The equipment index
 // links to the existing primary scene and calibrated camera view.
 const distantEquipmentHotspots = [
-  {sourceScene:'scene1',equipmentIndex:3,pitch:-9.6957,yaw:-21.8480}, // Confirmed Boss CO₂
+  {sourceScene:'scene1',equipmentIndex:3,pitch:-9.6957,yaw:-21.8480}, // Confirmed Boss CO2
   {sourceScene:'scene1',equipmentIndex:2,pitch:-13.1217,yaw:18.2177}, // Confirmed Anycubic
   {sourceScene:'scene1',equipmentIndex:4,pitch:-5.2741,yaw:-4.4217}, // Confirmed Peopoly
   {sourceScene:'scene1',equipmentIndex:6,pitch:-6.5144,yaw:-58.8137}, // Brother SE1900 — Embroidery Machine
-  {sourceScene:'scene2',equipmentIndex:3,pitch:-19.1438,yaw:-40.9853}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene2',equipmentIndex:3,pitch:-19.1438,yaw:-40.9853}, // Boss LS2440 — CO2 Laser Cutter
   {sourceScene:'scene2',equipmentIndex:4,pitch:-8.2098,yaw:-4.7011}, // Peopoly Phenom — MSLA 3D Printer
   {sourceScene:'scene2',equipmentIndex:0,pitch:-9.2221,yaw:165.5865}, // Bambu Lab H2D — FDM 3D Printers
   {sourceScene:'scene2',equipmentIndex:1,pitch:-14.3975,yaw:-167.9306}, // MOPA Fiber Laser
@@ -1009,7 +1091,7 @@ const distantEquipmentHotspots = [
   {sourceScene:'scene3',equipmentIndex:1,pitch:-7.5611,yaw:174.6203}, // MOPA Fiber Laser
   {sourceScene:'scene4',equipmentIndex:1,pitch:-9.9930,yaw:150.6253}, // MOPA Fiber Laser
   {sourceScene:'scene4',equipmentIndex:2,pitch:-11.1082,yaw:88.1599}, // Anycubic Photon Mono X — MSLA 3D Printer
-  {sourceScene:'scene4',equipmentIndex:3,pitch:-27.3303,yaw:13.8971}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene4',equipmentIndex:3,pitch:-27.3303,yaw:13.8971}, // Boss LS2440 — CO2 Laser Cutter
   {sourceScene:'scene4',equipmentIndex:4,pitch:-6.3967,yaw:20.5871}, // Peopoly Phenom — MSLA 3D Printer
   {sourceScene:'scene4',equipmentIndex:5,pitch:-14.9429,yaw:-121.3500}, // Budget RL2700 — Laminator
   {sourceScene:'scene4',equipmentIndex:6,pitch:-12.0747,yaw:-81.5630}, // Brother SE1900 — Embroidery Machine
@@ -1022,7 +1104,7 @@ const distantEquipmentHotspots = [
   {sourceScene:'scene5',equipmentIndex:9,pitch:-10.8498,yaw:-170.5856}, // Epson SureColor T5770D — Large Format Printer
   {sourceScene:'scene5',equipmentIndex:8,pitch:-14.2705,yaw:-136.6861}, // Graphtec CE6000-60 — Vinyl Cutter
   {sourceScene:'scene5',equipmentIndex:7,pitch:-12.4321,yaw:-74.3456}, // Revopoint MetroY — 3D Scanner
-  {sourceScene:'scene5',equipmentIndex:3,pitch:-15.2127,yaw:36.4496}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene5',equipmentIndex:3,pitch:-15.2127,yaw:36.4496}, // Boss LS2440 — CO2 Laser Cutter
   {sourceScene:'scene5',equipmentIndex:2,pitch:-6.6770,yaw:67.9499}, // Anycubic Photon Mono X — MSLA 3D Printer
   {sourceScene:'scene6',equipmentIndex:2,pitch:-4.8194,yaw:81.4428}, // Anycubic Photon Mono X — MSLA 3D Printer
   {sourceScene:'scene6',equipmentIndex:5,pitch:-22.8249,yaw:113.4305}, // Budget RL2700 — Laminator
@@ -1035,8 +1117,8 @@ const distantEquipmentHotspots = [
   {sourceScene:'scene7',equipmentIndex:7,pitch:-7.1531,yaw:-2.9799}, // Revopoint MetroY — 3D Scanner
   {sourceScene:'scene7',equipmentIndex:6,pitch:-7.9463,yaw:14.5708}, // Brother SE1900 — Embroidery Machine
   {sourceScene:'scene7',equipmentIndex:5,pitch:-12.6637,yaw:24.8542}, // Budget RL2700 — Laminator
-  {sourceScene:'scene7',equipmentIndex:3,pitch:-6.8006,yaw:45.0152}, // Boss LS2440 — CO₂ Laser Cutter
-  {sourceScene:'scene8',equipmentIndex:3,pitch:-6.4571,yaw:160.8124}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene7',equipmentIndex:3,pitch:-6.8006,yaw:45.0152}, // Boss LS2440 — CO2 Laser Cutter
+  {sourceScene:'scene8',equipmentIndex:3,pitch:-6.4571,yaw:160.8124}, // Boss LS2440 — CO2 Laser Cutter
   {sourceScene:'scene8',equipmentIndex:5,pitch:-11.9081,yaw:104.6660}, // Budget RL2700 — Laminator
   {sourceScene:'scene8',equipmentIndex:6,pitch:-8.0439,yaw:120.7598}, // Brother SE1900 — Embroidery Machine
   {sourceScene:'scene8',equipmentIndex:7,pitch:-6.0096,yaw:109.1976}, // Revopoint MetroY — 3D Scanner
@@ -1050,7 +1132,7 @@ const distantEquipmentHotspots = [
   {sourceScene:'scene9',equipmentIndex:7,pitch:-8.8888,yaw:130.7128}, // Revopoint MetroY — 3D Scanner
   {sourceScene:'scene9',equipmentIndex:6,pitch:-16.0214,yaw:136.8048}, // Brother SE1900 — Embroidery Machine
   {sourceScene:'scene9',equipmentIndex:5,pitch:-26.7180,yaw:73.5646}, // Budget RL2700 — Laminator
-  {sourceScene:'scene9',equipmentIndex:3,pitch:-15.4532,yaw:-138.3424}, // Boss LS2440 — CO₂ Laser Cutter
+  {sourceScene:'scene9',equipmentIndex:3,pitch:-15.4532,yaw:-138.3424}, // Boss LS2440 — CO2 Laser Cutter
   {sourceScene:'scene9',equipmentIndex:2,pitch:-8.6987,yaw:-94.9553} // Anycubic Photon Mono X — MSLA 3D Printer
 ];
 distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
@@ -1091,8 +1173,207 @@ distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
     clickHandlerFunc:function(){jumpToEquipmentViewOnly(equipmentIndex);}
   });
 });
-
-// ===== Equipment information panel: open and close =====
+// Edit galleries/gallery-data.js to add/remove/reorder image entries.
+// The image filenames are the keys within each equipment folder; no numbering rule.
+const galleryOverlay=document.getElementById('galleryOverlay');
+const galleryDialog=document.getElementById('galleryDialog');
+const galleryImage=document.getElementById('galleryImage');
+const galleryImageFrame=document.getElementById('galleryImageFrame');
+const galleryStatus=document.getElementById('galleryStatus');
+const galleryCount=document.getElementById('galleryCount');
+const galleryDetails=document.getElementById('galleryDetails');
+const galleryEquipmentLabel=document.getElementById('galleryEquipmentLabel');
+const galleryEquipment=document.getElementById('galleryEquipment');
+const galleryMaterial=document.getElementById('galleryMaterial');
+const galleryGraphicFormat=document.getElementById('galleryGraphicFormat');
+const galleryFinishing=document.getElementById('galleryFinishing');
+const galleryCredit=document.getElementById('galleryCredit');
+const galleryPrev=document.getElementById('galleryPrev');
+const galleryNext=document.getElementById('galleryNext');
+const galleryClose=document.getElementById('galleryClose');
+// Each slide carries its equipment folder, exact filename, and the machine's title.
+// This supports both an individual machine gallery and the combined gallery.
+let galleryFiles=[],galleryIndex=0,galleryOpener=null,galleryCombined=false;
+let galleryLoadId=0,galleryLoadingTimer=null;
+function cancelGalleryLoading(){
+  ++galleryLoadId; // Invalidates any image request still in progress.
+  clearTimeout(galleryLoadingTimer);
+  galleryLoadingTimer=null;
+}
+function showGalleryStatus(message,loading=false){
+  galleryStatus.textContent=message;
+  galleryStatus.classList.toggle('loading',loading);
+  galleryStatus.hidden=false;
+}
+const validGalleryFilename=name=>/^[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp)$/i.test(name);
+function equipmentGallerySlides(folder,title){
+  if(!/^[a-z0-9-]+$/.test(folder))return [];
+  const entries=window.MAKERSPACE_GALLERY_DATA?.[folder] || {};
+  return Object.keys(entries).filter(validGalleryFilename).map(filename=>({folder,filename,title}));
+}
+function galleryRecord(){
+  const slide=galleryFiles[galleryIndex];
+  return slide ? (window.MAKERSPACE_GALLERY_DATA?.[slide.folder]?.[slide.filename] || {}) : {};
+}
+function updateGalleryDetails(){
+  const record=galleryRecord();
+  // Show Equipment as the first detail only in the combined gallery.
+  galleryEquipmentLabel.hidden=!galleryCombined;
+  galleryEquipment.hidden=!galleryCombined;
+  if(galleryCombined){
+    const slide=galleryFiles[galleryIndex];
+    galleryEquipment.textContent=record.equipment||slide?.title||'—';
+  }
+  galleryMaterial.textContent=record.material||'—';
+  galleryGraphicFormat.textContent=record.graphicFormat||'—';
+  galleryFinishing.textContent=record.additionalFinishing||'—';
+  galleryCredit.textContent=record.credit||'—';
+  galleryDetails.hidden=!galleryFiles.length;
+}
+function displayGalleryImage(){
+  cancelGalleryLoading();
+  const requestId=galleryLoadId;
+  const total=galleryFiles.length;
+  // Keep the old image from appearing alongside the next slide's details.
+  // Reserve its previous height so the viewer does not collapse while loading.
+  if(!galleryImage.hidden && galleryImageFrame.getBoundingClientRect().height>0){
+    galleryImageFrame.style.minHeight=`${Math.round(galleryImageFrame.getBoundingClientRect().height)}px`;
+  }
+  galleryImage.hidden=true;
+  galleryImage.removeAttribute('src');
+  galleryDetails.hidden=true;
+  galleryCount.textContent='';
+  galleryStatus.hidden=true;
+  galleryStatus.classList.remove('loading');
+  galleryPrev.disabled=galleryIndex===0 || !total;
+  galleryNext.disabled=!total || galleryIndex>=total-1;
+  if(!total){
+    galleryImageFrame.style.minHeight='';
+    showGalleryStatus(galleryCombined
+      ? 'No project images have been added yet. Add photographs and their details to galleries/gallery-data.js.'
+      : 'No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.');
+    return;
+  }
+  const slide=galleryFiles[galleryIndex];
+  const requestedIndex=galleryIndex;
+  // Wait briefly before revealing the spinner, avoiding a flash on cached photos.
+  galleryLoadingTimer=setTimeout(()=>{
+    if(requestId===galleryLoadId && !galleryOverlay.hidden){
+      showGalleryStatus('Loading image…',true);
+    }
+  },250);
+  // Use the same HQ/LQ preference as the panoramas, with HQ as a fallback
+  // when an individual resized gallery image has not yet been uploaded.
+  const filename=encodeURIComponent(slide.filename);
+  const hqURL=`galleries/${slide.folder}/${filename}`;
+  const lqURL=`galleries_resized/${slide.folder}/${filename}`;
+  const imageURLs=selectedPanoramaSet==='fast'?[lqURL,hqURL]:[hqURL];
+  const isCurrent=()=>requestId===galleryLoadId && !galleryOverlay.hidden;
+  const finish=imageURL=>{
+    if(!isCurrent())return;
+    clearTimeout(galleryLoadingTimer);
+    galleryLoadingTimer=null;
+    galleryImage.src=imageURL;
+    galleryImage.alt=`${slide.title} — project image ${requestedIndex+1} of ${total}`;
+    galleryImage.hidden=false;
+    galleryStatus.hidden=true;
+    galleryStatus.classList.remove('loading');
+    galleryImageFrame.style.minHeight='';
+    updateGalleryDetails();
+    galleryCount.textContent=`${requestedIndex+1} of ${total}`;
+  };
+  function tryGalleryImage(pathIndex){
+    if(!isCurrent())return;
+    if(pathIndex>=imageURLs.length){
+      clearTimeout(galleryLoadingTimer);
+      galleryLoadingTimer=null;
+      galleryImageFrame.style.minHeight='';
+      showGalleryStatus(`Image not found: ${slide.folder}/${slide.filename}. Check its GitHub filename and folder.`);
+      return;
+    }
+    const pendingImage=new Image();
+    const imageURL=imageURLs[pathIndex];
+    pendingImage.onload=()=>{
+      if(!isCurrent())return;
+      // Decode before revealing so the photograph and its details update together.
+      if(typeof pendingImage.decode==='function'){
+        pendingImage.decode().then(()=>finish(imageURL),()=>finish(imageURL));
+      }else finish(imageURL);
+    };
+    pendingImage.onerror=()=>tryGalleryImage(pathIndex+1);
+    pendingImage.src=imageURL;
+  }
+  tryGalleryImage(0);
+}
+function showGallery(slides,opener,combined){
+  galleryFiles=slides;
+  galleryIndex=0;
+  galleryOpener=opener;
+  galleryCombined=combined;
+  document.getElementById('galleryTitle').textContent='Makerspace Project Gallery';
+  galleryOverlay.hidden=false;
+  displayGalleryImage();
+  galleryClose.focus();
+}
+function openProjectGallery(button){
+  const folder=button.dataset.gallery;
+  showGallery(equipmentGallerySlides(folder,button.dataset.galleryTitle),
+    button,false);
+}
+function openCombinedGallery(){
+  // Read machine titles and paths from the same buttons used by individual galleries.
+  // Order by equipment panel order, then by project order inside gallery-data.js.
+  const slides=Array.from(document.querySelectorAll('.viewGalleryButton')).flatMap(button=>
+    equipmentGallerySlides(button.dataset.gallery,button.dataset.galleryTitle));
+  showGallery(slides,document.getElementById('allGalleries'),true);
+}
+function closeProjectGallery(){
+  if(galleryOverlay.hidden)return;
+  galleryOverlay.hidden=true;
+  cancelGalleryLoading();
+  galleryImage.removeAttribute('src');galleryImage.hidden=true;
+  galleryImageFrame.style.minHeight='';
+  galleryStatus.hidden=true;
+  galleryStatus.classList.remove('loading');
+  if(galleryOpener?.isConnected &&
+      (galleryOpener.id==='allGalleries' || !document.getElementById('equipmentPanel').hidden))
+    galleryOpener.focus();
+  galleryOpener=null;
+}
+function galleryMove(step){
+  const next=galleryIndex+step;
+  if(next<0||next>=galleryFiles.length)return;
+  galleryIndex=next;displayGalleryImage();
+}
+document.querySelectorAll('.viewGalleryButton').forEach(button=>
+  button.addEventListener('click',()=>openProjectGallery(button)));
+document.getElementById('allGalleries').addEventListener('click',openCombinedGallery);
+galleryClose.addEventListener('click',closeProjectGallery);
+galleryPrev.addEventListener('click',()=>galleryMove(-1));
+galleryNext.addEventListener('click',()=>galleryMove(1));
+// Prevent keyboard focus from leaving the gallery while open.
+galleryOverlay.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeProjectGallery();}
+  if(event.key==='ArrowLeft'){event.preventDefault();galleryMove(-1);}
+  if(event.key==='ArrowRight'){event.preventDefault();galleryMove(1);}
+  if(event.key==='Tab'){
+    const controls=[galleryClose,galleryPrev,galleryNext].filter(el=>!el.disabled);
+    const at=controls.indexOf(document.activeElement);
+    if(event.shiftKey && at<=0){event.preventDefault();controls[controls.length-1].focus();}
+    if(!event.shiftKey && at===controls.length-1){event.preventDefault();controls[0].focus();}
+  }
+});
+let galleryTouch=null;
+document.getElementById('galleryImageFrame').addEventListener('touchstart',ev=>{
+  galleryTouch=ev.touches.length===1?{x:ev.touches[0].clientX,y:ev.touches[0].clientY}:null;
+},{passive:true});
+document.getElementById('galleryImageFrame').addEventListener('touchend',ev=>{
+  if(!galleryTouch||ev.changedTouches.length!==1)return;
+  const dx=ev.changedTouches[0].clientX-galleryTouch.x;
+  const dy=ev.changedTouches[0].clientY-galleryTouch.y;
+  galleryTouch=null;
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.35)galleryMove(dx<0?1:-1);
+},{passive:true});
 let equipmentPanelOpener=null;
 function openEquipmentInfo(index, opener=null){
   collapseFindEquipment();
@@ -1100,13 +1381,11 @@ function openEquipmentInfo(index, opener=null){
   panel.querySelectorAll('.equipmentInfoContent').forEach(section=>{
     section.hidden=Number(section.dataset.equipment)!==index;
   });
-  equipmentPanelOpener=opener || pendingEquipmentOpener || document.activeElement;
-  // Navigation redraws compass markers. Return focus to the replacement marker
-  // when the original element is no longer attached to the page.
+  equipmentPanelOpener=opener || document.activeElement;
+  // Fall back to an existing navigation control if the original marker is gone.
   if(equipmentPanelOpener && (!equipmentPanelOpener.isConnected || !equipmentPanelOpener.getClientRects().length)){
-    equipmentPanelOpener=document.querySelector(`.equipmentMarker[data-equipment="${index}"]`) || equipmentSelect;
+    equipmentPanelOpener=document.querySelector('#controls.collapsed #toggleControls') || equipmentSelect;
   }
-  pendingEquipmentOpener=null;
   panel.setAttribute('aria-label',`${equipment[index].name} information`);
   panel.hidden=false;
   document.getElementById('navPanel').hidden=true;
@@ -1114,6 +1393,7 @@ function openEquipmentInfo(index, opener=null){
   document.getElementById('closeEquipmentPanel').focus();
 }
 function closeEquipmentInfo(restoreFocus=false){
+  if(!galleryOverlay.hidden)closeProjectGallery();
   const panel=document.getElementById('equipmentPanel');
   if(panel.hidden)return;
   panel.hidden=true;
@@ -1130,7 +1410,6 @@ function closeEquipmentInfo(restoreFocus=false){
 }
 document.getElementById('closeEquipmentPanel').addEventListener('click',()=>closeEquipmentInfo(true));
 // On a phone, a downward swipe on the small sheet header closes the panel.
-// ===== Mobile swipe-down dismissal =====
 const equipmentPanelHeader=document.getElementById('equipmentPanelHeader');
 let panelSwipeStart=null;
 equipmentPanelHeader.addEventListener('touchstart',ev=>{
@@ -1148,7 +1427,6 @@ equipmentPanelHeader.addEventListener('touchcancel',()=>{panelSwipeStart=null;},
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape' && !document.getElementById('equipmentPanel').hidden){ev.preventDefault();closeEquipmentInfo(true);}});
 // Limit horizontal field of view on phone-sized screens. Desktop presets remain unchanged.
 // Using min() preserves equipment views that were already zoomed in below 80°.
-// ===== Mobile field-of-view behavior =====
 const phoneViewport = window.matchMedia('(max-width: 600px)');
 const MOBILE_HFOV = 80;
 let preferredHfov=views.s6start.hfov;
@@ -1170,11 +1448,8 @@ function handleViewportChange(){
 }
 phoneViewport.addEventListener('change',handleViewportChange);
 window.addEventListener('resize',handleViewportChange);
-// ===== Initialize Pannellum viewer =====
-const viewer=pannellum.viewer('panorama',{default:{showFullscreenCtrl:false,firstScene:'scene6',autoLoad:true,sceneFadeDuration:800,pitch:views.s6start.pitch,yaw:views.s6start.yaw,hfov:displayHfov(views.s6start.hfov)},scenes:sceneDefinitions});
-// ===== Default views and navigation configuration =====
+const viewer=pannellum.viewer('panorama',{default:{showFullscreenCtrl:false,firstScene:qualityReturnView?.scene||'scene6',autoLoad:true,sceneFadeDuration:800,pitch:qualityReturnView?.pitch??views.s6start.pitch,yaw:qualityReturnView?.yaw??views.s6start.yaw,hfov:qualityReturnView?.hfov??displayHfov(views.s6start.hfov)},scenes:sceneDefinitions});
 const sceneDefaults={scene1:'s1start',scene2:'s2from1',scene3:'s3from2',scene4:'s4from23',scene5:'s5from4',scene6:'s6from5',scene7:'s7from6',scene8:'s8from7',scene9:'s9from8'};
-const turnTargets={s1start:'s1return',s1return:'s1start',s2from1:'s2from3',s2from3:'s2from1',s2to4:'s2from3',s3from2:'s3face2',s3face2:'s3from2',s4from23:'s4from59',s4from59:'s4from23',s5from4:'s5from6',s5from6:'s5from4',s6from5:'s6from7',s6from7:'s6from5',s7from6:'s7from8',s7from8:'s7from6',s8from7:'s8from9',s8from9:'s8from7',s9from8:'s9from45',s9from45:'s9from8'};
 const navLinks=links.filter(l=>l.kind==='move' && l.id!=='nav6').map(x=>({...x}));
 // Fill gaps detected during the first screen-fixed test; coordinates use existing recorded directions.
 navLinks.push(
@@ -1182,7 +1457,6 @@ navLinks.push(
   {id:'extra7to6',source:'s7from6',target:'s6from7',yaw:19.04463,pitch:48.68148,kind:'move'},
   {id:'extra8to7',source:'s8from7',target:'s7from8',yaw:42.17169,pitch:-45.76201,kind:'move'}
 );
-// ===== Compass direction corrections =====
 const bearingAdjustments = {
   nav4: -39,
   nav5: 5,
@@ -1198,8 +1472,7 @@ const bearingAdjustments = {
   extra2to4: -39,
   extra7to6: -29,
 };
-// ===== Current scene and route selection =====
-let activePreset='s6start';
+let activePreset=(qualityReturnView?.preset && views[qualityReturnView.preset]?.scene===qualityReturnView.scene)?qualityReturnView.preset:'s6start';
 const equipmentSelect=document.getElementById('equipmentSelect');
 equipment.forEach((e,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=e.name;equipmentSelect.append(opt)});
 function currentScene(){return viewer.getScene()||views[activePreset].scene}
@@ -1214,38 +1487,26 @@ function chooseRoutes(){
   }
   return [...options.values()].sort((a,b)=>Number(views[a.target].scene.slice(5))-Number(views[b.target].scene.slice(5)));
 }
-// ===== Equipment selection and scene transitions =====
-let pendingEquipmentOpener=null;
-let panelRequestToken = 0;
-let pendingEquipmentOnLoad = null;
-function cancelPendingEquipmentPanel() {
-  ++panelRequestToken;
-  pendingEquipmentOnLoad = null;
-  pendingEquipmentOpener=null;
-  closeEquipmentInfo();
-}
 function goToView(key, animate=true){
-  cancelPendingEquipmentPanel();
+  closeEquipmentInfo();
   const v=views[key];if(!v)return;
   activePreset=key;equipmentSelect.value='';
   if(currentScene()===v.scene)viewer.lookAt(v.pitch,v.yaw,displayHfov(v.hfov),animate?1000:0);
   else viewer.loadScene(v.scene,v.pitch,v.yaw,displayHfov(v.hfov));
   refreshNav();
 }
-// ===== Auto-collapse Find Equipment panel =====
 function collapseFindEquipment(){
   const controls=document.getElementById('controls');
   if(controls.classList.contains('collapsed'))return;
   controls.classList.add('collapsed');
   const button=document.getElementById('toggleControls');
-  button.textContent='Find Equipment';
+  button.textContent='Find Equipment/View Gallery';
   button.setAttribute('aria-expanded','false');
   placeTourControls();
 }
-// ===== Distant hotspot navigation: move to saved view without opening details =====
 function jumpToEquipmentViewOnly(index){
   const e=equipment[index];if(!e)return;
-  cancelPendingEquipmentPanel();
+  closeEquipmentInfo();
   collapseFindEquipment();
   equipmentSelect.value='';
   if(currentScene()===e.scene){
@@ -1256,35 +1517,6 @@ function jumpToEquipmentViewOnly(index){
   }
   refreshNav();
 }
-function jumpToEquipment(index){
-  const e=equipment[index];if(!e)return;
-  cancelPendingEquipmentPanel();
-  const requestToken=panelRequestToken;
-  pendingEquipmentOpener=document.activeElement;
-  collapseFindEquipment();
-  const sameScene=currentScene()===e.scene;
-  if(!sameScene)activePreset=sceneDefaults[e.scene];
-    if(sameScene){
-    viewer.lookAt(e.viewPitch,e.viewYaw,displayHfov(e.hfov),1000);
-    // Wait for the focus animation before showing this machine's information.
-    window.setTimeout(()=>{
-      if(panelRequestToken===requestToken && currentScene()===e.scene)openEquipmentInfo(index);
-    },1050);
-  }else{
-    pendingEquipmentOnLoad={token:requestToken,scene:e.scene,index};
-    viewer.loadScene(e.scene,e.viewPitch,e.viewYaw,displayHfov(e.hfov));
-  }
-  refreshNav();
-}
-// ===== Open equipment panel after scene loads =====
-viewer.on('load',()=>{
-  const request=pendingEquipmentOnLoad;
-  if(!request || request.token!==panelRequestToken || currentScene()!==request.scene)return;
-  pendingEquipmentOnLoad=null;
-  openEquipmentInfo(request.index);
-});
-// ===== Find Equipment and tour-control actions =====
-document.getElementById('start').addEventListener('click',()=>goToView('s6start'));
 equipmentSelect.addEventListener('change',()=>{
   if(equipmentSelect.value==='')return;
   // Match the gold jump arrows: focus on equipment without opening its info panel.
@@ -1294,14 +1526,13 @@ equipmentSelect.addEventListener('change',()=>{
 const toggle=document.getElementById('toggleControls');
 toggle.addEventListener('click',()=>{
   const hidden=document.getElementById('controls').classList.toggle('collapsed');
-  toggle.textContent=hidden?'Find Equipment':'Hide';
+  toggle.textContent=hidden?'Find Equipment/View Gallery':'Hide';
   toggle.setAttribute('aria-expanded',String(!hidden));
   placeTourControls();
 });
 
 // Compact the compass automatically on a short touch-screen landscape view.
 // Patrons can expand it when they need navigation; portrait and desktop unaffected.
-// ===== Responsive compass show and hide =====
 const landscapeCompassToggle=document.getElementById('landscapeCompassToggle');
 const navPanel=document.getElementById('navPanel');
 const compactLandscape=window.matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
@@ -1328,35 +1559,8 @@ window.addEventListener('resize',handleLandscapeCompassChange);
 handleLandscapeCompassChange();
 
 const exitsEl=document.getElementById('exits');
-const equipmentMarkersEl=document.getElementById('equipmentMarkers');
-// All equipment is displayed only on its own scene. A single marker represents
-// both H2D printers. The heat press marker cannot use its old Scene 8 bearing;
-// its Scene 7 view yaw is used until a separate Scene 7 hotspot yaw is measured.
-// ===== Compass equipment bearings =====
-const equipmentMarkerYawOverrides = { 'US Cutter FLHP — Heat Press': 132.9604 };
-function equipmentBearing(e){
-  return Object.prototype.hasOwnProperty.call(equipmentMarkerYawOverrides,e.name)
-    ? equipmentMarkerYawOverrides[e.name] : e.yaw;
-}
-// Each machine has a recognisable icon; the two H2D printers share one marker.
-// Marker positions still use physical equipment bearings, not camera-view yaw.
-// ===== Compass equipment icon SVGs =====
-const equipmentIconSvg = {
-  "cube": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m12 2 9 5-9 5-9-5 9-5Z M3 7v10l9 5 9-5V7 M12 12v10\"/></svg>",
-  "bolt": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m13 2-10 12h8l-1 8 11-13h-8l0-7Z\"/></svg>",
-  "layers": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m12 3 9 5-9 5-9-5 9-5Z M3 12l9 5 9-5 M3 16l9 5 9-5\"/></svg>",
-  "peel": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M5 3h9l6 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M14 3v5a1 1 0 0 0 1 1h5 M7 16h7\"/></svg>",
-  "shirt": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m8 3 4 2 4-2 5 4-3 4-2-1v11H8V10l-2 1-3-4 5-4Z\"/></svg>",
-  "scissors": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><path d=\"m8 8 12 12M8 16 20 4\"/></svg>",
-  "printer": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M6 9V3h12v6 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 15h12v7H6z M18 12h.01\"/></svg>",
-  "stamp": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M9 4a3 3 0 0 1 6 0v4l2 3v2H7v-2l2-3V4Z M5 16h14v5H5z M3 13h18\"/></svg>",
-  "cpu": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/><path d=\"M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4\"/></svg>"
-};
-const equipmentIconByIndex = ["cube", "bolt", "layers", "bolt", "layers", "peel", "shirt", "cube", "scissors", "printer", "stamp", "cpu"];
-function equipmentSymbolFor(index) {
-  return equipmentIconSvg[equipmentIconByIndex[index]] || equipmentIconSvg.printer;
-}
-// ===== Generate compass navigation and equipment buttons =====
+// The compass shows only the white navigation chevrons.
+// Equipment discovery remains available via panorama hotspots and Find Equipment.
 function refreshNav(){
   const scene=currentScene(), routes=chooseRoutes();
   exitsEl.replaceChildren();
@@ -1374,26 +1578,8 @@ function refreshNav(){
     button.addEventListener('click',()=>goToView(route.target));
     exitsEl.appendChild(button);
   });
-  equipmentMarkersEl.replaceChildren();
-  equipment.forEach((item,index)=>{
-    if(item.scene!==scene)return;
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='equipmentMarker';
-    button.dataset.equipment=String(index);
-    button.innerHTML=equipmentSymbolFor(index);
-    button.title=`View ${item.name}`;
-    button.setAttribute('aria-label',button.title);
-    button.dataset.bearing=String(equipmentBearing(item));
-    button.addEventListener('click',()=>{
-      jumpToEquipment(index);
-      equipmentSelect.value='';
-    });
-    equipmentMarkersEl.appendChild(button);
-  });
   lastScene=scene;lastPreset=activePreset;lastYaw=null;positionMarkers();
 }
-// ===== Position compass markers =====
 function positionMarkers(){
   if(navPanel.classList.contains('landscape-collapsed'))return;
   const scene=currentScene(),yaw=viewer.getYaw();
@@ -1404,44 +1590,16 @@ function positionMarkers(){
   const size=box.clientWidth;
   const center=size/2;
   const exitRadius=Math.max(48,center-20);
-  const equipmentRadius=size>160?37:35;
-  const exits=[];
   exitsEl.querySelectorAll('button').forEach(button=>{
     const angle=(Number(button.dataset.bearing)-yaw)*Math.PI/180;
     const x=center+exitRadius*Math.sin(angle), y=center-exitRadius*Math.cos(angle);
     button.style.left=x+'px';button.style.top=y+'px';
     button.style.transform=`translate(-50%,-50%) rotate(${angle*180/Math.PI}deg)`;
-    exits.push({x,y});
   });
-  // Keep equipment bearings as the source of truth. Adjust only the on-screen
-  // presentation when markers would otherwise obscure one another.
-  const placed=[];
-  equipmentMarkersEl.querySelectorAll('button').forEach((button,index)=>{
-    const base=(Number(button.dataset.bearing)-yaw)*Math.PI/180;
-    const options=[0,10,-10,20,-20,30,-30,40,-40];
-    const radii=[equipmentRadius,equipmentRadius+8,equipmentRadius-7];
-    let best=null;
-    for(const offset of options){
-      for(const radius of radii){
-        const angle=base+offset*Math.PI/180;
-        const x=center+radius*Math.sin(angle),y=center-radius*Math.cos(angle);
-        const distances=[...exits.map(p=>Math.hypot(x-p.x,y-p.y)),
-          ...placed.map(p=>Math.hypot(x-p.x,y-p.y))];
-        const closest=distances.length?Math.min(...distances):100;
-        const overlap=Math.max(0,35-closest);
-        const cost=overlap*20+Math.abs(offset)*0.35+Math.abs(radius-equipmentRadius)*0.5;
-        if(!best || cost<best.cost)best={x,y,cost};
-      }
-    }
-    if(best){
-      button.style.left=best.x+'px';button.style.top=best.y+'px';
-      placed.push(best);
-    }
-  });
+
 }
 // Move compass markers smoothly while interacting, but stop requesting browser
 // animation frames when the view is idle. Pannellum already handles rendering.
-// ===== Efficient compass refresh loop =====
 let compassFrame=0;
 let compassActiveUntil=0;
 let compassLastMotionYaw=null;
@@ -1486,10 +1644,36 @@ window.setInterval(()=>{
   else positionMarkers();
 },250);
 // The brief guide appears only on the first visit and can be reopened via Help.
-// ===== Welcome guide display and keyboard focus =====
 const welcomeGuide=document.getElementById('welcomeGuide');
 const welcomeDone=document.getElementById('welcomeDone');
 const showHelp=document.getElementById('showHelp');
+const qualityOptions=document.getElementById('qualityOptions');
+const qualityRadios=[...qualityOptions.querySelectorAll('input[name="panoramaQuality"]')];
+function openTourHelp(){
+  welcomeGuide.querySelector('h2').textContent='Tour Help';
+  qualityOptions.hidden=false;
+  for(const radio of qualityRadios)radio.checked=radio.value===panoramaQualityPreference;
+  welcomeGuide.hidden=false;
+  welcomeDone.focus();
+}
+// Changing image sets requires a refresh of the Pannellum panorama source.
+// Save the camera direction, zoom, scene, and route preset before reloading.
+for(const radio of qualityRadios)radio.addEventListener('change',()=>{
+  if(!radio.checked || radio.value===panoramaQualityPreference)return;
+  panoramaQualityPreference=radio.value;
+  try{localStorage.setItem(panoramaQualityKey,panoramaQualityPreference);}catch(err){}
+  // Preserve the selection even if embedded-browser storage is unavailable.
+  const nextUrl=new URL(window.location.href);
+  nextUrl.searchParams.set('quality',panoramaQualityPreference);
+  window.history.replaceState(window.history.state,'',nextUrl);
+  try{
+    sessionStorage.setItem(panoramaRestoreKey,JSON.stringify({
+      scene:currentScene(),pitch:viewer.getPitch(),yaw:viewer.getYaw(),
+      hfov:viewer.getHfov(),preset:activePreset,reopenHelp:true
+    }));
+  }catch(err){}
+  window.location.reload();
+});
 function dismissWelcome(){
   welcomeGuide.hidden=true;
   try{localStorage.setItem('makerspaceTourGuideSeenV1','1');}catch(err){}
@@ -1500,13 +1684,14 @@ function dismissWelcome(){
 }
 welcomeDone.addEventListener('click',dismissWelcome);
 welcomeGuide.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();dismissWelcome();}});
-showHelp.addEventListener('click',()=>{welcomeGuide.hidden=false;welcomeDone.focus();});
+showHelp.addEventListener('click',openTourHelp);
 try{welcomeGuide.hidden=localStorage.getItem('makerspaceTourGuideSeenV1')==='1';}
 catch(err){welcomeGuide.hidden=false;}
+// After switching quality, reopen Help so the visitor can see the selected option.
+if(qualityReturnView?.reopenHelp)openTourHelp();
 
 // Pannellum emits 'error' if a panorama cannot be loaded.
 // A full-page retry is more dependable than loadScene() after a renderer error.
-// ===== Panorama error handling and retry =====
 const tourLoadError=document.getElementById('tourLoadError');
 const retryTour=document.getElementById('retryTour');
 let hadTourError=false;
@@ -1527,12 +1712,19 @@ viewer.on('load',function(){
 retryTour.addEventListener('click',()=>window.location.reload());
 // Native Pannellum fullscreen expands only #panorama. Expand the entire tour
 // instead so the compass, selectors, dialogs and panorama remain together.
-// ===== Fullscreen controls and Pannellum docking =====
 const tourShell=document.getElementById('tourShell');
 const tourFullscreen=document.getElementById('tourFullscreen');
+// iPhone Safari does not support fullscreen for arbitrary tour containers.
+// Also hide the control anywhere the standard Fullscreen API is unavailable.
+const isIPhone=/iPhone|iPod/i.test(navigator.userAgent);
+const canFullscreenTour=!isIPhone && document.fullscreenEnabled===true &&
+  typeof tourShell.requestFullscreen==='function' &&
+  typeof document.exitFullscreen==='function';
+tourFullscreen.hidden=!canFullscreenTour;
 // Put the custom fullscreen button inside Pannellum's real control column,
 // after the zoom and optional orientation controls. No hardcoded Y offset.
 function dockTourFullscreen(){
+  if(!canFullscreenTour)return;
   const column=document.querySelector('#panorama .pnlm-controls-container');
   if(!column)return;
   if(tourFullscreen.parentElement!==column)column.appendChild(tourFullscreen);
@@ -1570,9 +1762,6 @@ tourFullscreen.addEventListener('click',async()=>{
   }
 });
 document.addEventListener('fullscreenchange',updateFullscreenUI);
-
-
-// ===== Scene-change cleanup and initial render =====
 viewer.on('scenechange',function(){closeEquipmentInfo();refreshNav();requestCompassUpdate();});
 refreshNav();
 requestCompassUpdate();
