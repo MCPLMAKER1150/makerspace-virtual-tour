@@ -346,7 +346,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <!-- ===== HTML · Welcome and Help panel ===== -->
 <section id="welcomeGuide" aria-label="Tour instructions" hidden>
 <h2>Welcome to the Makerspace!</h2>
-<p>Drag or swipe to look around. Use white arrows to move between scenes, or select an equipment icon to see a machine and its information.</p>
+<p>Drag or swipe to look around the makerspace. Use the arrows in the compass at the bottom of the screen to navigate between areas of the makerspace. Next to each piece of equipment, tap the gold arrow to jump to it, then tap the information icon to see its details. Use the Find Equipment/View Gallery as a shortcut too!</p>
 <button type="button" id="welcomeDone">Got It</button>
 </section>
 <!-- ===== HTML · Equipment information content ===== -->
@@ -561,8 +561,8 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <!-- ===== HTML · Compass navigation ===== -->
 <nav id="navPanel" aria-label="Directional compass">
 <button type="button" id="landscapeCompassToggle" aria-expanded="false" aria-controls="compassContents">Compass</button>
-<div id="compassContents"><div id="radar"><div id="exits"></div><div id="equipmentMarkers"></div><div id="you">YOU ↑</div></div>
-<div class="compactLegend" aria-hidden="true"><span><span class="legendArrow">⌃</span> Next Area</span><span><span class="legendIcon"></span> Equipment</span></div></div>
+<div id="compassContents"><div id="radar"><div id="exits"></div><div id="you">YOU ↑</div></div>
+<div class="compactLegend" aria-hidden="true"><span><span class="legendArrow">⌃</span> Move to Another Area</span></div></div>
 </nav>
 <button type="button" id="tourFullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button>
 </div>
@@ -1585,35 +1585,8 @@ window.addEventListener('resize',handleLandscapeCompassChange);
 handleLandscapeCompassChange();
 
 const exitsEl=document.getElementById('exits');
-const equipmentMarkersEl=document.getElementById('equipmentMarkers');
-// All equipment is displayed only on its own scene. A single marker represents
-// both H2D printers. The heat press marker cannot use its old Scene 8 bearing;
-// its Scene 7 view yaw is used until a separate Scene 7 hotspot yaw is measured.
-// ===== Compass equipment bearings =====
-const equipmentMarkerYawOverrides = { 'US Cutter FLHP — Heat Press': 132.9604 };
-function equipmentBearing(e){
-  return Object.prototype.hasOwnProperty.call(equipmentMarkerYawOverrides,e.name)
-    ? equipmentMarkerYawOverrides[e.name] : e.yaw;
-}
-// Each machine has a recognisable icon; the two H2D printers share one marker.
-// Marker positions still use physical equipment bearings, not camera-view yaw.
-// ===== Compass equipment icon SVGs =====
-const equipmentIconSvg = {
-  "cube": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m12 2 9 5-9 5-9-5 9-5Z M3 7v10l9 5 9-5V7 M12 12v10\"/></svg>",
-  "bolt": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m13 2-10 12h8l-1 8 11-13h-8l0-7Z\"/></svg>",
-  "layers": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m12 3 9 5-9 5-9-5 9-5Z M3 12l9 5 9-5 M3 16l9 5 9-5\"/></svg>",
-  "peel": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M5 3h9l6 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M14 3v5a1 1 0 0 0 1 1h5 M7 16h7\"/></svg>",
-  "shirt": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"m8 3 4 2 4-2 5 4-3 4-2-1v11H8V10l-2 1-3-4 5-4Z\"/></svg>",
-  "scissors": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><circle cx=\"6\" cy=\"6\" r=\"2.5\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><path d=\"m8 8 12 12M8 16 20 4\"/></svg>",
-  "printer": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M6 9V3h12v6 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 15h12v7H6z M18 12h.01\"/></svg>",
-  "stamp": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path d=\"M9 4a3 3 0 0 1 6 0v4l2 3v2H7v-2l2-3V4Z M5 16h14v5H5z M3 13h18\"/></svg>",
-  "cpu": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/><path d=\"M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4\"/></svg>"
-};
-const equipmentIconByIndex = ["cube", "bolt", "layers", "bolt", "layers", "peel", "shirt", "cube", "scissors", "printer", "stamp", "cpu"];
-function equipmentSymbolFor(index) {
-  return equipmentIconSvg[equipmentIconByIndex[index]] || equipmentIconSvg.printer;
-}
-// ===== Generate compass navigation and equipment buttons =====
+// The compass shows only the white navigation chevrons.
+// Equipment discovery remains available via panorama hotspots and Find Equipment.
 function refreshNav(){
   const scene=currentScene(), routes=chooseRoutes();
   exitsEl.replaceChildren();
@@ -1631,23 +1604,6 @@ function refreshNav(){
     button.addEventListener('click',()=>goToView(route.target));
     exitsEl.appendChild(button);
   });
-  equipmentMarkersEl.replaceChildren();
-  equipment.forEach((item,index)=>{
-    if(item.scene!==scene)return;
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='equipmentMarker';
-    button.dataset.equipment=String(index);
-    button.innerHTML=equipmentSymbolFor(index);
-    button.title=`View ${item.name}`;
-    button.setAttribute('aria-label',button.title);
-    button.dataset.bearing=String(equipmentBearing(item));
-    button.addEventListener('click',()=>{
-      jumpToEquipment(index);
-      equipmentSelect.value='';
-    });
-    equipmentMarkersEl.appendChild(button);
-  });
   lastScene=scene;lastPreset=activePreset;lastYaw=null;positionMarkers();
 }
 // ===== Position compass markers =====
@@ -1661,40 +1617,13 @@ function positionMarkers(){
   const size=box.clientWidth;
   const center=size/2;
   const exitRadius=Math.max(48,center-20);
-  const equipmentRadius=size>160?37:35;
-  const exits=[];
   exitsEl.querySelectorAll('button').forEach(button=>{
     const angle=(Number(button.dataset.bearing)-yaw)*Math.PI/180;
     const x=center+exitRadius*Math.sin(angle), y=center-exitRadius*Math.cos(angle);
     button.style.left=x+'px';button.style.top=y+'px';
     button.style.transform=`translate(-50%,-50%) rotate(${angle*180/Math.PI}deg)`;
-    exits.push({x,y});
   });
-  // Keep equipment bearings as the source of truth. Adjust only the on-screen
-  // presentation when markers would otherwise obscure one another.
-  const placed=[];
-  equipmentMarkersEl.querySelectorAll('button').forEach((button,index)=>{
-    const base=(Number(button.dataset.bearing)-yaw)*Math.PI/180;
-    const options=[0,10,-10,20,-20,30,-30,40,-40];
-    const radii=[equipmentRadius,equipmentRadius+8,equipmentRadius-7];
-    let best=null;
-    for(const offset of options){
-      for(const radius of radii){
-        const angle=base+offset*Math.PI/180;
-        const x=center+radius*Math.sin(angle),y=center-radius*Math.cos(angle);
-        const distances=[...exits.map(p=>Math.hypot(x-p.x,y-p.y)),
-          ...placed.map(p=>Math.hypot(x-p.x,y-p.y))];
-        const closest=distances.length?Math.min(...distances):100;
-        const overlap=Math.max(0,35-closest);
-        const cost=overlap*20+Math.abs(offset)*0.35+Math.abs(radius-equipmentRadius)*0.5;
-        if(!best || cost<best.cost)best={x,y,cost};
-      }
-    }
-    if(best){
-      button.style.left=best.x+'px';button.style.top=best.y+'px';
-      placed.push(best);
-    }
-  });
+
 }
 // Move compass markers smoothly while interacting, but stop requesting browser
 // animation frames when the view is idle. Pannellum already handles rendering.
