@@ -189,6 +189,8 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   border-radius:4px;font:700 19px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0004}
 #tourFullscreen:hover{background:#eee}
 #tourFullscreen:focus-visible{outline:3px solid #ffda68;outline-offset:2px}
+/* Hide fullscreen when the browser cannot fullscreen the entire tour. */
+#tourFullscreen[hidden],#tourFullscreen.pnlm-docked[hidden]{display:none!important}
 
 /* Dock our fullscreen control in Pannellum's own control column. It therefore
    follows the zoom / orientation controls instead of overlapping them. */
@@ -1743,9 +1745,17 @@ retryTour.addEventListener('click',()=>window.location.reload());
 // ===== Fullscreen controls and Pannellum docking =====
 const tourShell=document.getElementById('tourShell');
 const tourFullscreen=document.getElementById('tourFullscreen');
+// iPhone Safari does not support fullscreen for arbitrary tour containers.
+// Also hide the control anywhere the standard Fullscreen API is unavailable.
+const isIPhone=/iPhone|iPod/i.test(navigator.userAgent);
+const canFullscreenTour=!isIPhone && document.fullscreenEnabled===true &&
+  typeof tourShell.requestFullscreen==='function' &&
+  typeof document.exitFullscreen==='function';
+tourFullscreen.hidden=!canFullscreenTour;
 // Put the custom fullscreen button inside Pannellum's real control column,
 // after the zoom and optional orientation controls. No hardcoded Y offset.
 function dockTourFullscreen(){
+  if(!canFullscreenTour)return;
   const column=document.querySelector('#panorama .pnlm-controls-container');
   if(!column)return;
   if(tourFullscreen.parentElement!==column)column.appendChild(tourFullscreen);
