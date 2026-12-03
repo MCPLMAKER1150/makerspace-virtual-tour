@@ -288,13 +288,11 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   border-radius:15px;box-shadow:0 10px 35px #000a}
 #galleryHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #galleryTitle{font-size:18px;line-height:1.25;margin:0}
-#galleryEquipmentName{font-size:18px;line-height:1.25;color:#ffca78;margin:6px 0 0;font-weight:700}
 /* The image counter sits within the image frame in both gallery modes. */
 #galleryCount{position:absolute;bottom:10px;right:10px;z-index:2;font-size:12px;
   color:#fff;margin:0;padding:5px 9px;background:rgba(30,43,75,.85);
   border-radius:6px;font-weight:600;pointer-events:none}
 #galleryCount:empty{display:none}
-#galleryEquipmentName[hidden]{display:none}
 #galleryClose{flex:none;width:40px;height:40px;border:1px solid #9eabc4;
   border-radius:9px;background:#2e3a58;color:#fff;font-size:27px;cursor:pointer}
 #galleryMain{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:0}
@@ -313,13 +311,14 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   margin:0;gap:7px 16px;padding:7px 3px}
 #galleryDetails dt{font-weight:700;color:#ffca78}
 #galleryDetails dd{margin:0;overflow-wrap:anywhere}
+#galleryEquipmentLabel[hidden],#galleryEquipment[hidden]{display:none!important}
 @media(max-width:600px){#galleryDetails{font-size:12px;max-height:35dvh}
   #galleryDetails dl{gap:6px 10px;grid-template-columns:minmax(100px,auto) minmax(0,1fr)}}
 #galleryStatus{padding:30px 12px;text-align:center;color:#e2e7f1;line-height:1.5}
 #galleryStatus[hidden]{display:none}
 @media(max-width:600px){#galleryOverlay{padding:6px}#galleryDialog{padding:10px;gap:8px;max-height:calc(100dvh - 12px)}
   #galleryMain{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}
-  #galleryPrev,#galleryNext{height:44px;font-size:24px}#galleryTitle,#galleryEquipmentName{font-size:15px}
+  #galleryPrev,#galleryNext{height:44px;font-size:24px}#galleryTitle{font-size:15px}
   #galleryImage{max-height:62dvh}#galleryClose{width:38px;height:38px}}
 </style>
 </head><body>
@@ -536,7 +535,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <div id="galleryOverlay" hidden>
   <section id="galleryDialog" role="dialog" aria-modal="true" aria-labelledby="galleryTitle" tabindex="-1">
     <header id="galleryHeader">
-      <div><h2 id="galleryTitle">Makerspace Project Gallery</h2><p id="galleryEquipmentName" hidden></p></div>
+      <div><h2 id="galleryTitle">Makerspace Project Gallery</h2></div>
       <button type="button" id="galleryClose" aria-label="Close project gallery">×</button>
     </header>
     <div id="galleryMain">
@@ -550,6 +549,7 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
     </div>
     <div id="galleryDetails" aria-live="polite" hidden>
       <dl>
+        <dt id="galleryEquipmentLabel" hidden>Equipment</dt><dd id="galleryEquipment" hidden></dd>
         <dt>Material</dt><dd id="galleryMaterial"></dd>
         <dt>Graphic Format</dt><dd id="galleryGraphicFormat"></dd>
         <dt>Additional Finishing</dt><dd id="galleryFinishing"></dd>
@@ -1216,6 +1216,8 @@ const galleryImage=document.getElementById('galleryImage');
 const galleryStatus=document.getElementById('galleryStatus');
 const galleryCount=document.getElementById('galleryCount');
 const galleryDetails=document.getElementById('galleryDetails');
+const galleryEquipmentLabel=document.getElementById('galleryEquipmentLabel');
+const galleryEquipment=document.getElementById('galleryEquipment');
 const galleryMaterial=document.getElementById('galleryMaterial');
 const galleryGraphicFormat=document.getElementById('galleryGraphicFormat');
 const galleryFinishing=document.getElementById('galleryFinishing');
@@ -1225,7 +1227,6 @@ const galleryNext=document.getElementById('galleryNext');
 const galleryClose=document.getElementById('galleryClose');
 // Each slide carries its equipment folder, exact filename, and the machine's title.
 // This supports both an individual machine gallery and the combined gallery.
-const galleryEquipmentName=document.getElementById('galleryEquipmentName');
 let galleryFiles=[],galleryIndex=0,galleryOpener=null,galleryCombined=false;
 const validGalleryFilename=name=>/^[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp)$/i.test(name);
 function equipmentGallerySlides(folder,title){
@@ -1239,6 +1240,13 @@ function galleryRecord(){
 }
 function updateGalleryDetails(){
   const record=galleryRecord();
+  // Show Equipment as the first detail only in the combined gallery.
+  galleryEquipmentLabel.hidden=!galleryCombined;
+  galleryEquipment.hidden=!galleryCombined;
+  if(galleryCombined){
+    const slide=galleryFiles[galleryIndex];
+    galleryEquipment.textContent=record.equipment||slide?.title||'—';
+  }
   galleryMaterial.textContent=record.material||'—';
   galleryGraphicFormat.textContent=record.graphicFormat||'—';
   galleryFinishing.textContent=record.additionalFinishing||'—';
@@ -1255,7 +1263,6 @@ function displayGalleryImage(){
       ? 'No project images have been added yet. Add photographs and their details to galleries/gallery-data.js.'
       : 'No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.';
     galleryDetails.hidden=true;
-    galleryEquipmentName.hidden=true;
     galleryCount.textContent='';
   }else{
     const slide=galleryFiles[galleryIndex];
@@ -1263,8 +1270,6 @@ function displayGalleryImage(){
     galleryImage.hidden=false;
     galleryImage.src=`galleries/${slide.folder}/${encodeURIComponent(slide.filename)}`;
     galleryImage.alt=`${slide.title} — project image ${galleryIndex+1} of ${total}`;
-    galleryEquipmentName.hidden=false;
-    galleryEquipmentName.textContent=slide.title;
     updateGalleryDetails();
     galleryCount.textContent=`${galleryIndex+1} of ${total}`;
   }
