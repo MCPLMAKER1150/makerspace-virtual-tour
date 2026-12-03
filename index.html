@@ -318,11 +318,10 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
 <h2>Welcome to the Makerspace!</h2>
 <p>Drag or swipe to look around the makerspace. Use the arrows in the compass at the bottom of the screen to navigate between areas of the makerspace. Next to each piece of equipment, tap the gold arrow to jump to it, then tap the information icon to see its details. Use the Find Equipment/View Gallery as a shortcut too!</p>
 <fieldset id="qualityOptions" hidden>
-  <legend>Panorama Image Quality</legend>
-  <label><input type="radio" name="panoramaQuality" value="auto" checked><span><strong>Automatic (recommended)</strong> — Faster loading on touch-primary devices; high quality on mouse/trackpad devices.</span></label>
-  <label><input type="radio" name="panoramaQuality" value="high"><span><strong>High Quality</strong> — Original high-resolution panoramas.</span></label>
-  <label><input type="radio" name="panoramaQuality" value="fast"><span><strong>Faster Loading</strong> — Smaller panoramas; reduced image detail.</span></label>
-  <p class="qualityNote">Changing this setting refreshes the tour while keeping your current location and view.</p>
+  <legend>Overall Tour Quality</legend>
+  <label><input type="radio" name="panoramaQuality" value="auto" checked><span><strong>Automatic (recommended)</strong> — High quality on desktop devices; low quality on mobile devices.</span></label>
+  <label><input type="radio" name="panoramaQuality" value="high"><span><strong>High Quality but Slower</strong> — Original high-res tour and galleries.</span></label>
+  <label><input type="radio" name="panoramaQuality" value="fast"><span><strong>Lower Quality but Faster</strong> — Low-res tour and galleries.</span></label>
 </fieldset>
 <button type="button" id="welcomeDone">Got It</button>
 </section>
