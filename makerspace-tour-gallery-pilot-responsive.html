@@ -1343,10 +1343,14 @@ function displayGalleryImage(){
       showGalleryStatus('Loading image…',true);
     }
   },250);
-  const pendingImage=new Image();
-  const imageURL=`galleries/${slide.folder}/${encodeURIComponent(slide.filename)}`;
+  // Use the same HQ/LQ preference as the panoramas, with HQ as a fallback
+  // when an individual resized gallery image has not yet been uploaded.
+  const filename=encodeURIComponent(slide.filename);
+  const hqURL=`galleries/${slide.folder}/${filename}`;
+  const lqURL=`galleries_resized/${slide.folder}/${filename}`;
+  const imageURLs=selectedPanoramaSet==='fast'?[lqURL,hqURL]:[hqURL];
   const isCurrent=()=>requestId===galleryLoadId && !galleryOverlay.hidden;
-  const finish=()=>{
+  const finish=imageURL=>{
     if(!isCurrent())return;
     clearTimeout(galleryLoadingTimer);
     galleryLoadingTimer=null;
@@ -1359,21 +1363,28 @@ function displayGalleryImage(){
     updateGalleryDetails();
     galleryCount.textContent=`${requestedIndex+1} of ${total}`;
   };
-  pendingImage.onload=()=>{
+  function tryGalleryImage(pathIndex){
     if(!isCurrent())return;
-    // Decode before revealing the image so the photograph and details update together.
-    if(typeof pendingImage.decode==='function'){
-      pendingImage.decode().then(finish,finish);
-    }else finish();
-  };
-  pendingImage.onerror=()=>{
-    if(!isCurrent())return;
-    clearTimeout(galleryLoadingTimer);
-    galleryLoadingTimer=null;
-    galleryImageFrame.style.minHeight='';
-    showGalleryStatus(`Image not found: ${slide.folder}/${slide.filename}. Check its GitHub filename and folder.`);
-  };
-  pendingImage.src=imageURL;
+    if(pathIndex>=imageURLs.length){
+      clearTimeout(galleryLoadingTimer);
+      galleryLoadingTimer=null;
+      galleryImageFrame.style.minHeight='';
+      showGalleryStatus(`Image not found: ${slide.folder}/${slide.filename}. Check its GitHub filename and folder.`);
+      return;
+    }
+    const pendingImage=new Image();
+    const imageURL=imageURLs[pathIndex];
+    pendingImage.onload=()=>{
+      if(!isCurrent())return;
+      // Decode before revealing so the photograph and its details update together.
+      if(typeof pendingImage.decode==='function'){
+        pendingImage.decode().then(()=>finish(imageURL),()=>finish(imageURL));
+      }else finish(imageURL);
+    };
+    pendingImage.onerror=()=>tryGalleryImage(pathIndex+1);
+    pendingImage.src=imageURL;
+  }
+  tryGalleryImage(0);
 }
 function showGallery(slides,title,opener,combined){
   galleryFiles=slides;
