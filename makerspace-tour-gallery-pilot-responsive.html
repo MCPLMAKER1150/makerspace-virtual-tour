@@ -309,6 +309,13 @@ background:#2e3a58;color:white;border-radius:50%;width:36px;height:36px;font-siz
   #galleryDetails dl{gap:6px 10px;grid-template-columns:minmax(100px,auto) minmax(0,1fr)}}
 #galleryStatus{padding:30px 12px;text-align:center;color:#e2e7f1;line-height:1.5}
 #galleryStatus[hidden]{display:none}
+/* Only show the loading indicator for images that are not ready quickly. */
+#galleryStatus.loading::before{content:"";display:block;width:22px;height:22px;
+  border:3px solid rgba(255,202,120,.25);border-top-color:#ffca78;
+  border-radius:50%;margin:0 auto 12px;animation:gallerySpin .85s linear infinite}
+@keyframes gallerySpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#galleryStatus.loading::before{animation:none;
+  border-color:#ffca78;border-style:dotted}}
 @media(max-width:600px){#galleryOverlay{padding:6px}#galleryDialog{padding:10px;gap:8px;max-height:calc(100dvh - 12px)}
   #galleryMain{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}
   #galleryPrev,#galleryNext{height:44px;font-size:24px}#galleryTitle{font-size:15px}
@@ -1252,6 +1259,7 @@ distantEquipmentHotspots.forEach(({sourceScene,equipmentIndex,pitch,yaw})=>{
 const galleryOverlay=document.getElementById('galleryOverlay');
 const galleryDialog=document.getElementById('galleryDialog');
 const galleryImage=document.getElementById('galleryImage');
+const galleryImageFrame=document.getElementById('galleryImageFrame');
 const galleryStatus=document.getElementById('galleryStatus');
 const galleryCount=document.getElementById('galleryCount');
 const galleryDetails=document.getElementById('galleryDetails');
@@ -1267,6 +1275,17 @@ const galleryClose=document.getElementById('galleryClose');
 // Each slide carries its equipment folder, exact filename, and the machine's title.
 // This supports both an individual machine gallery and the combined gallery.
 let galleryFiles=[],galleryIndex=0,galleryOpener=null,galleryCombined=false;
+let galleryLoadId=0,galleryLoadingTimer=null;
+function cancelGalleryLoading(){
+  ++galleryLoadId; // Invalidates any image request still in progress.
+  clearTimeout(galleryLoadingTimer);
+  galleryLoadingTimer=null;
+}
+function showGalleryStatus(message,loading=false){
+  galleryStatus.textContent=message;
+  galleryStatus.classList.toggle('loading',loading);
+  galleryStatus.hidden=false;
+}
 const validGalleryFilename=name=>/^[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp)$/i.test(name);
 function equipmentGallerySlides(folder,title){
   if(!/^[a-z0-9-]+$/.test(folder))return [];
@@ -1293,35 +1312,69 @@ function updateGalleryDetails(){
   galleryDetails.hidden=!galleryFiles.length;
 }
 function displayGalleryImage(){
+  cancelGalleryLoading();
+  const requestId=galleryLoadId;
   const total=galleryFiles.length;
-  if(!total){
-    galleryImage.hidden=true;
-    galleryImage.removeAttribute('src');
-    galleryStatus.hidden=false;
-    galleryStatus.textContent=galleryCombined
-      ? 'No project images have been added yet. Add photographs and their details to galleries/gallery-data.js.'
-      : 'No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.';
-    galleryDetails.hidden=true;
-    galleryCount.textContent='';
-  }else{
-    const slide=galleryFiles[galleryIndex];
-    galleryStatus.hidden=true;
-    galleryImage.hidden=false;
-    galleryImage.src=`galleries/${slide.folder}/${encodeURIComponent(slide.filename)}`;
-    galleryImage.alt=`${slide.title} — project image ${galleryIndex+1} of ${total}`;
-    updateGalleryDetails();
-    galleryCount.textContent=`${galleryIndex+1} of ${total}`;
+  // Keep the old image from appearing alongside the next slide's details.
+  // Reserve its previous height so the viewer does not collapse while loading.
+  if(!galleryImage.hidden && galleryImageFrame.getBoundingClientRect().height>0){
+    galleryImageFrame.style.minHeight=`${Math.round(galleryImageFrame.getBoundingClientRect().height)}px`;
   }
+  galleryImage.hidden=true;
+  galleryImage.removeAttribute('src');
+  galleryDetails.hidden=true;
+  galleryCount.textContent='';
+  galleryStatus.hidden=true;
+  galleryStatus.classList.remove('loading');
   galleryPrev.disabled=galleryIndex===0 || !total;
   galleryNext.disabled=!total || galleryIndex>=total-1;
-}
-galleryImage.addEventListener('error',()=>{
-  if(galleryOverlay.hidden || !galleryFiles.length)return;
+  if(!total){
+    galleryImageFrame.style.minHeight='';
+    showGalleryStatus(galleryCombined
+      ? 'No project images have been added yet. Add photographs and their details to galleries/gallery-data.js.'
+      : 'No gallery images yet. Add an image to this equipment folder on GitHub and list its filename in galleries/gallery-data.js.');
+    return;
+  }
   const slide=galleryFiles[galleryIndex];
-  galleryImage.hidden=true;
-  galleryStatus.hidden=false;
-  galleryStatus.textContent=`Image not found: ${slide.folder}/${slide.filename}. Check its GitHub filename and folder.`;
-});
+  const requestedIndex=galleryIndex;
+  // Wait briefly before revealing the spinner, avoiding a flash on cached photos.
+  galleryLoadingTimer=setTimeout(()=>{
+    if(requestId===galleryLoadId && !galleryOverlay.hidden){
+      showGalleryStatus('Loading image…',true);
+    }
+  },250);
+  const pendingImage=new Image();
+  const imageURL=`galleries/${slide.folder}/${encodeURIComponent(slide.filename)}`;
+  const isCurrent=()=>requestId===galleryLoadId && !galleryOverlay.hidden;
+  const finish=()=>{
+    if(!isCurrent())return;
+    clearTimeout(galleryLoadingTimer);
+    galleryLoadingTimer=null;
+    galleryImage.src=imageURL;
+    galleryImage.alt=`${slide.title} — project image ${requestedIndex+1} of ${total}`;
+    galleryImage.hidden=false;
+    galleryStatus.hidden=true;
+    galleryStatus.classList.remove('loading');
+    galleryImageFrame.style.minHeight='';
+    updateGalleryDetails();
+    galleryCount.textContent=`${requestedIndex+1} of ${total}`;
+  };
+  pendingImage.onload=()=>{
+    if(!isCurrent())return;
+    // Decode before revealing the image so the photograph and details update together.
+    if(typeof pendingImage.decode==='function'){
+      pendingImage.decode().then(finish,finish);
+    }else finish();
+  };
+  pendingImage.onerror=()=>{
+    if(!isCurrent())return;
+    clearTimeout(galleryLoadingTimer);
+    galleryLoadingTimer=null;
+    galleryImageFrame.style.minHeight='';
+    showGalleryStatus(`Image not found: ${slide.folder}/${slide.filename}. Check its GitHub filename and folder.`);
+  };
+  pendingImage.src=imageURL;
+}
 function showGallery(slides,title,opener,combined){
   galleryFiles=slides;
   galleryIndex=0;
@@ -1347,7 +1400,11 @@ function openCombinedGallery(){
 function closeProjectGallery(){
   if(galleryOverlay.hidden)return;
   galleryOverlay.hidden=true;
+  cancelGalleryLoading();
   galleryImage.removeAttribute('src');galleryImage.hidden=true;
+  galleryImageFrame.style.minHeight='';
+  galleryStatus.hidden=true;
+  galleryStatus.classList.remove('loading');
   if(galleryOpener?.isConnected &&
       (galleryOpener.id==='allGalleries' || !document.getElementById('equipmentPanel').hidden))
     galleryOpener.focus();
